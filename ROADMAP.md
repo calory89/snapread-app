@@ -21,7 +21,7 @@ Reglas de producto (Carlos): resumen primero; tarjetas = expresión + significad
 12. Gamificación: XP, niveles, logros — HECHO
 13. Repetición espaciada SM-2 y objetivo diario — HECHO
 14. "Pregúntale al libro": chat sobre lo leído con sample — HECHO
-15. Compartir: copiar resumen/tarjeta con formato bonito
+15. Compartir: copiar resumen/tarjeta con formato bonito — HECHO
 16. Interfaz en español e inglés
 17. Versión independiente para GitHub Pages/dominio propio (clave API propia, Google Sign-In real) + landing
 18. Accesibilidad, rendimiento, pruebas en 360px

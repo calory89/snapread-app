@@ -47,6 +47,10 @@ nav.tabs a.scan span.ic{background:var(--coral);width:52px;height:52px;border-ra
 nav.tabs svg{width:24px;height:24px}
 .card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:18px}
 .stack>*+*{margin-top:14px}
+.shwrap{position:fixed;inset:0;z-index:25;background:rgb(0 0 0/.35);display:flex;align-items:flex-end;justify-content:center;animation:fadeUp .15s}
+.sheet{background:var(--bg);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+.flash .exp{padding-right:150px}
+
 .chat{display:flex;flex-direction:column;gap:10px}.msg{max-width:86%;padding:10px 14px;border-radius:18px;line-height:1.45;font-size:15.5px}
 .msg p{margin:0}.msg p+p{margin-top:8px}.msg.u{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:6px}
 .msg.a{align-self:flex-start;background:var(--card);box-shadow:var(--shadow);border-bottom-left-radius:6px}.msgact{display:flex;gap:6px;margin-top:8px}.msgact .chipb{padding:4px 10px;font-size:12px}
@@ -254,6 +258,7 @@ details summary{cursor:pointer;font-weight:700}
 <div class="srch" id="stats" hidden></div>
 <div class="reader" id="reader" hidden></div>
 <div class="srch" id="ask" hidden></div>
+<div class="shwrap" id="sharesheet" hidden></div>
 <div class="srch" id="srch" hidden><div class="srow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Busca en libros, resúmenes, tarjetas y notas" autocomplete="off" enterkeyhint="search"><button class="pill" id="srchClose">Cerrar</button></div><div id="sres" class="sres"></div></div>
 
 <div class="app">
@@ -386,7 +391,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 const DAY=864e5, today=()=>new Date().toISOString().slice(0,10);
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
-const ICON={note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>',heart:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z"/></svg>',heartO:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z"/></svg>',star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+const ICON={share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6h14v-6"/></svg>',note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>',heart:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z"/></svg>',heartO:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z"/></svg>',star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
  starO:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
  spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>'};
 
@@ -481,7 +486,7 @@ function openBook(id){
  v.innerHTML=`<button class="pill" id="backLib">← Biblioteca</button>
   <div class="row" style="align-items:flex-end">${coverHTML(b,'big')}<div><h1 style="font-size:26px">${esc(b.title)}</h1><p class="muted" style="margin:6px 0 10px">${esc(b.author||'')}</p><span class="chip">${b.chapters.length} capítulos</span> <span class="chip c">${b.cards.length} tarjetas</span></div></div>
   <div class="row wrap"><button class="btn coral" data-addch="${esc(b.id)}">+ Nuevo capítulo</button><button class="btn ghost" data-study="${esc(b.id)}">Estudiar sus tarjetas</button><button class="btn teal" data-ask="${esc(b.id)}">💬 Pregúntale</button></div>
-  ${b.chapters.map((ch,i)=>`<details class="card" data-ch="${esc(ch.id)}" ${i===b.chapters.length-1?'open':''}><summary>${esc(ch.title)} ${ch.pages?`<span class="small muted">· págs. ${esc(ch.pages)}</span>`:''}</summary><div class="xp"><button class="hot" data-rd="${esc(b.id)}|${esc(ch.id)}|1">⚡ 1 min</button><button data-rd="${esc(b.id)}|${esc(ch.id)}|5">📖 5 min</button>${canSpeak()?`<button data-saych="${esc(b.id)}|${esc(ch.id)}">🔊 Escuchar</button>`:''}</div>${ch.keyIdea?`<p class="key" style="margin-top:12px">${esc(ch.keyIdea)}</p>`:''}<ul class="sum fv">${(ch.summary||[]).map((s,j)=>{const on=(ch.favs||[]).includes(j);return `<li><span>${esc(s)}</span><button class="hb ${on?'on':''}" data-qfav="${esc(b.id)}|${esc(ch.id)}|${j}" aria-label="Frase favorita">${on?ICON.heart:ICON.heartO}</button></li>`}).join('')}</ul><label class="small muted" style="display:block;margin:14px 0 6px">Nota del capítulo</label><textarea class="ta" rows="2" data-chnote="${esc(b.id)}|${esc(ch.id)}" placeholder="Qué te llevas de este capítulo…">${esc(ch.note||'')}</textarea></details>`).join('')}
+  ${b.chapters.map((ch,i)=>`<details class="card" data-ch="${esc(ch.id)}" ${i===b.chapters.length-1?'open':''}><summary>${esc(ch.title)} ${ch.pages?`<span class="small muted">· págs. ${esc(ch.pages)}</span>`:''}</summary><div class="xp"><button class="hot" data-rd="${esc(b.id)}|${esc(ch.id)}|1">⚡ 1 min</button><button data-rd="${esc(b.id)}|${esc(ch.id)}|5">📖 5 min</button><button data-sh="ch~${esc(b.id)}~${esc(ch.id)}">📤 Compartir</button>${canSpeak()?`<button data-saych="${esc(b.id)}|${esc(ch.id)}">🔊 Escuchar</button>`:''}</div>${ch.keyIdea?`<p class="key" style="margin-top:12px">${esc(ch.keyIdea)}</p>`:''}<ul class="sum fv">${(ch.summary||[]).map((s,j)=>{const on=(ch.favs||[]).includes(j);return `<li><span>${esc(s)}</span><button class="hb ${on?'on':''}" data-qfav="${esc(b.id)}|${esc(ch.id)}|${j}" aria-label="Frase favorita">${on?ICON.heart:ICON.heartO}</button></li>`}).join('')}</ul><label class="small muted" style="display:block;margin:14px 0 6px">Nota del capítulo</label><textarea class="ta" rows="2" data-chnote="${esc(b.id)}|${esc(ch.id)}" placeholder="Qué te llevas de este capítulo…">${esc(ch.note||'')}</textarea></details>`).join('')}
   <div class="card"><h3 style="margin:0 0 8px">Colecciones</h3><div class="tags">${(b.tags||[]).map(t=>`<button class="chipb on" data-rmtag="${esc(t)}">#${esc(t)} ✕</button>`).join('')}<input id="tagIn" class="tagin" placeholder="+ añadir (ej.: crianza, trabajo)" maxlength="24" enterkeyhint="done"></div>
    <div class="chips" style="margin-top:8px">${['book','article','text'].map(k=>`<button class="chipb ${(b.kind||'book')===k?'on':''}" data-setkind="${k}">${{book:'📚 Libro',article:'📰 Artículo',text:'📝 Texto'}[k]}</button>`).join('')}</div></div>
   <details class="card" id="cvBox"><summary>Portada</summary>${coverEditor(b)}</details>
@@ -627,6 +632,42 @@ function askClick(t){
  if(t.dataset.asksay!==undefined){const b=S.books.find(x=>x.id===S.askId),m=b?.chat?.[+t.dataset.asksay];if(m){if(speaking)stopSay();else say([{text:m.t.replace(/\*\*/g,''),language:S.profile.nativeLang}])}return true}
  return false}
 
+/* ---------- compartir ---------- */
+function shareText(kind,a,b){
+ if(kind==='ch'){const{b:bk,ch}=chapterById(a,b);if(!ch)return null;return{title:ch.title,text:`📖 ${bk.title} — ${ch.title}\n\n💡 ${ch.keyIdea||''}\n\n${(ch.summary||[]).map(x=>'• '+x).join('\n')}\n\n⚡ Resumido con SnapRead`}}
+ if(kind==='card'){const{c,b:bk}=findCard(a);if(!c)return null;return{title:c.exp,text:`🗣️ ${c.exp}\n= ${c.mean}\n\n${(c.ex||[]).map(x=>'“'+x+'”').join('\n')}\n\n📚 De «${bk.title}» · aprendido con SnapRead`}}
+ if(kind==='q'){const[bid,cid,j]=a.split('|');const{b:bk,ch}=chapterById(bid,cid);const t=ch?.summary?.[+j];if(!t)return null;return{title:bk.title,text:`“${t}”\n\n— ${bk.title}\n⚡ SnapRead`}}
+ return null}
+async function doShare(kind,a,b){const d=shareText(kind,a,b);if(!d)return;
+ try{if(navigator.share){await navigator.share(d);return}}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(d.text);toast('Copiado: pégalo donde quieras')}catch(e){prompt('Copia el texto:',d.text)}}
+function wrapLines(ctx,text,maxW){const words=String(text).split(/\s+/),lines=[];let l='';for(const w of words){const t=l?l+' '+w:w;if(ctx.measureText(t).width>maxW&&l){lines.push(l);l=w}else l=t}if(l)lines.push(l);return lines}
+async function shareImage(kind,a,b){let top='',big='',small='',foot='';
+ if(kind==='card'){const{c,b:bk}=findCard(a);if(!c)return;top='Expresión del día';big=c.exp;small=c.mean+((c.ex||[])[0]?'\n\n“'+c.ex[0]+'”':'');foot=bk.title}
+ else if(kind==='q'){const[bid,cid,j]=a.split('|');const{b:bk,ch}=chapterById(bid,cid);big='“'+(ch?.summary?.[+j]||'')+'”';top='Frase favorita';foot=bk.title}
+ else{const{b:bk,ch}=chapterById(a,b);if(!ch)return;top=ch.title;big=ch.keyIdea||ch.summary?.[0]||'';small=(ch.summary||[]).slice(0,3).map(x=>'• '+x).join('\n');foot=bk.title}
+ const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+ const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#ff5a36');gr.addColorStop(1,'#ff9a3c');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(W*.9,H*.12,260,0,7);g.fill();g.beginPath();g.arc(W*.05,H*.9,320,0,7);g.fill();
+ g.fillStyle='#fffaf3';const x=80,cw=W-160;g.beginPath();g.roundRect?g.roundRect(x-20,360,cw+40,1180,56):g.rect(x-20,360,cw+40,1180);g.fill();
+ g.fillStyle='#ff5a36';g.font='800 40px Manrope, sans-serif';g.fillText(top.toUpperCase().slice(0,40),x+30,450);
+ g.fillStyle='#1d1a16';let y=560;const bf=big.length<30?120:big.length>90?58:76;y+=big.length<30?60:0;g.font=`800 ${bf}px Manrope, sans-serif`;for(const ln of wrapLines(g,big,cw-60).slice(0,9)){g.fillText(ln,x+30,y);y+=bf*1.2}
+ if(small){const sf=kind==='card'?54:40;y+=40;g.fillStyle='#4a4540';g.font=`500 ${sf}px Inter, sans-serif`;for(const para of small.split('\n')){for(const ln of wrapLines(g,para,cw-60).slice(0,4)){if(y>1480)break;g.fillText(ln,x+30,y);y+=sf*1.35}y+=para?6:20}}
+ g.fillStyle='#fff';g.font='800 64px Manrope, sans-serif';g.fillText('SnapRead',x,250);g.font='500 38px Inter, sans-serif';g.fillText('Lee más rápido. Aprende idiomas.',x,305);
+ g.font='600 40px Inter, sans-serif';g.fillText('📚 '+foot.slice(0,40),x,1660);
+ const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const file=new File([blob],'snapread.png',{type:'image/png'});
+ try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'SnapRead'});return}}catch(e){if(e.name==='AbortError')return}
+ const u=URL.createObjectURL(blob),aEl=document.createElement('a');aEl.href=u;aEl.download='snapread.png';document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Imagen descargada: súbela a tus stories')}
+function openShare(kind,a,b){S.sh={kind,a,b};const sh=$('#sharesheet');sh.innerHTML=`<div class="sheet"><h3 style="margin:0 0 12px">Compartir</h3>
+ <button class="sr" data-shdo="text"><b>✉️ Texto</b><span>WhatsApp, email, notas…</span></button>
+ <button class="sr" data-shdo="img"><b>🖼️ Imagen para stories</b><span>Formato vertical con tu marca</span></button>
+ <button class="btn ghost block" data-shdo="x" style="margin-top:6px">Cancelar</button></div>`;sh.hidden=false}
+function shareClick(t){
+ if(t.dataset.sh){const[k,...r]=t.dataset.sh.split('~');openShare(k,r[0],r[1]);return true}
+ if(t.dataset.shdo){const{kind,a,b}=S.sh||{};$('#sharesheet').hidden=true;if(t.dataset.shdo==='text')doShare(kind,a,b);else if(t.dataset.shdo==='img')shareImage(kind,a,b);return true}
+ if(t.id==='sharesheet'){t.hidden=true;return true}
+ return false}
+
 /* ---------- búsqueda ---------- */
 function norm(x){return (x||'').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
 function snip(text,q){const n=norm(text),i=n.indexOf(q);if(i<0)return esc(text.slice(0,110));const a=Math.max(0,i-40),pre=a?'…':'';
@@ -654,12 +695,12 @@ function searchClick(t){
 
 /* ---------- tarjetas ---------- */
 function cardHTML(c){return `<article class="flash" data-card="${esc(c.id)}">
- <div class="acts">${canSpeak()?`<button class="ib" data-speak="${esc(c.id)}" aria-label="Escuchar">${ICON.spk}</button>`:''}<button class="ib ${c.note?'on':''}" data-cnote="${esc(c.id)}" aria-label="Nota">${ICON.note}</button><button class="ib ${c.fav?'on':''}" data-fav="${esc(c.id)}" aria-label="Favorita">${c.fav?ICON.star:ICON.starO}</button></div>
+ <div class="acts">${canSpeak()?`<button class="ib" data-speak="${esc(c.id)}" aria-label="Escuchar">${ICON.spk}</button>`:''}<button class="ib" data-sh="card~${esc(c.id)}" aria-label="Compartir">${ICON.share}</button><button class="ib ${c.note?'on':''}" data-cnote="${esc(c.id)}" aria-label="Nota">${ICON.note}</button><button class="ib ${c.fav?'on':''}" data-fav="${esc(c.id)}" aria-label="Favorita">${c.fav?ICON.star:ICON.starO}</button></div>
  <div class="exp">${esc(c.exp)}</div><div class="mean">${esc(c.mean)}</div>
  <ul class="ex">${(c.ex||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
  ${c.note?`<div class="cnote"><b>Mi nota</b>${esc(c.note)}</div>`:''}<div class="cne" hidden><textarea class="ta" rows="2" data-cardnote="${esc(c.id)}" placeholder="Tu nota: un truco para recordarla, tu propia frase…">${esc(c.note||'')}</textarea></div><p class="small muted" style="margin:12px 0 0">${esc(c.book.title)}</p></article>`}
 function favQuotes(){return S.books.flatMap(b=>b.chapters.flatMap(ch=>(ch.favs||[]).filter(j=>ch.summary?.[j]).map(j=>({b,ch,j,t:ch.summary[j]}))))}
-function quoteHTML(q){return `<div class="card"><p class="quote">“${esc(q.t)}”</p><div class="row" style="justify-content:space-between;align-items:center;margin-top:8px"><span class="small muted">${esc(q.b.title)} · ${esc(q.ch.title)}</span><button class="hb on" data-qfav="${esc(q.b.id)}|${esc(q.ch.id)}|${q.j}" aria-label="Quitar">${ICON.heart}</button></div></div>`}
+function quoteHTML(q){return `<div class="card"><p class="quote">“${esc(q.t)}”</p><div class="row" style="justify-content:space-between;align-items:center;margin-top:8px"><span class="small muted">${esc(q.b.title)} · ${esc(q.ch.title)}</span><span><button class="hb" data-sh="q~${esc(q.b.id)}|${esc(q.ch.id)}|${q.j}" aria-label="Compartir">${ICON.share}</button><button class="hb on" data-qfav="${esc(q.b.id)}|${esc(q.ch.id)}|${q.j}" aria-label="Quitar">${ICON.heart}</button></span></div></div>`}
 function deckCards(){let cs=allCards();if(S.deckBook!=='all')cs=cs.filter(c=>c.book.id===S.deckBook);return cs}
 function findCard(id){for(const b of S.books){const c=b.cards.find(x=>x.id===id);if(c)return{b,c}}return{}}
 function renderDeck(){
@@ -826,11 +867,12 @@ function render(){setTimeout(checkAch,1200);renderHome();renderLibrary();renderD
  const P=S.profile;$('#nativeLang').value=P.nativeLang;$('#targetLang').value=P.targetLang;$('#level').value=P.level;$('#examSize').value=String(P.examSize);$('#theme').value=P.theme||'auto';$('#goal').value=String(P.goal||15);applyTheme()}
 
 document.addEventListener('click',async e=>{
- const t=e.target.closest('button,a');if(!t)return;
+ if(e.target.id==='sharesheet'){e.target.hidden=true;return}const t=e.target.closest('button,a');if(!t)return;
  if(onbClick(t))return;
  if(searchClick(t))return;
  if(readerClick(t))return;
  if(askClick(t))return;
+ if(shareClick(t))return;
  if(t.dataset.book){e.preventDefault();openBook(t.dataset.book);return}
  if(t.id==='backLib'){$('#bookView').hidden=true;$('#libList').hidden=false;return}
  if(t.dataset.go){S.deckMode=t.dataset.mode||'all';location.hash='#'+t.dataset.go;renderDeck();return}
