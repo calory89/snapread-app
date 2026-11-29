@@ -657,6 +657,7 @@ async function shareImage(kind,a,b){let top='',big='',small='',foot='';
  g.font='600 40px Inter, sans-serif';g.fillText('📚 '+foot.slice(0,40),x,1660);
  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const file=new File([blob],'snapread.png',{type:'image/png'});
  try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'SnapRead'});return}}catch(e){if(e.name==='AbortError')return}
+ try{const dl=await window.claude?.use?.('downloads');if(dl){await dl.save({filename:'snapread.png',data:blob});toast('Imagen guardada: súbela a tus stories');return}}catch(e){if(/cancel|declin|abort/i.test(String(e?.code||e?.message||'')))return}
  const u=URL.createObjectURL(blob),aEl=document.createElement('a');aEl.href=u;aEl.download='snapread.png';document.body.appendChild(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Imagen descargada: súbela a tus stories')}
 function openShare(kind,a,b){S.sh={kind,a,b};const sh=$('#sharesheet');sh.innerHTML=`<div class="sheet"><h3 style="margin:0 0 12px">Compartir</h3>
  <button class="sr" data-shdo="text"><b>✉️ Texto</b><span>WhatsApp, email, notas…</span></button>
