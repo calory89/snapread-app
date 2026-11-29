@@ -89,6 +89,17 @@ nav.tabs svg{width:24px;height:24px}
 .cover{width:112px;aspect-ratio:2/3;border-radius:8px 14px 14px 8px;padding:12px 10px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:inset 6px 0 0 rgb(0 0 0/.18),0 10px 20px rgb(0 0 0/.18);border:0;text-align:left}
 .cover b{font:800 14px/1.15 Manrope,sans-serif}.cover i{font-style:normal;font-size:10.5px;opacity:.85}
 .cover.big{width:120px}
+.cover{position:relative;overflow:hidden;transition:transform .2s}.cover:active{transform:scale(.97)}
+.cv-clasico{font-family:Georgia,serif}.cv-clasico b{font-family:Georgia,serif;font-weight:700;text-align:center;margin-top:18px}.cv-clasico i{text-align:center}
+.cv-clasico::before{content:"";position:absolute;inset:7px;border:1.5px solid var(--gold);border-radius:4px 8px 8px 4px;pointer-events:none}
+.cv-minimal{box-shadow:inset 6px 0 0 var(--bar),0 10px 20px rgb(0 0 0/.12)!important}.cv-minimal b{font-size:15px}
+.cv-minimal::after{content:"";position:absolute;left:16px;right:16px;bottom:34px;height:3px;background:var(--bar);border-radius:2px}
+.cv-noche b{color:var(--neon);text-shadow:0 0 12px var(--neon)}
+.cv-foto{justify-content:flex-end;gap:4px}.cv-foto b,.cv-foto i{text-shadow:0 1px 4px rgb(0 0 0/.6)}
+.cvpick{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px}.cvpick .cover{width:64px;flex:none;padding:6px}.cvpick .cover b{font-size:8.5px}.cvpick .cover i{display:none}
+.cvpick .cover.sel{outline:3px solid var(--coral);outline-offset:2px}
+.hues{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.hues button{width:30px;height:30px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}.hues button.sel{box-shadow:0 0 0 3px var(--ink)}
+
 .list>*{display:block;width:100%;text-align:left;border:0;background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
 .list>*+*{margin-top:10px}
 .chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:600;background:var(--teal2);color:var(--teal)}
@@ -333,7 +344,16 @@ async function connect(){
 
 /* ---------- utilidades de vista ---------- */
 const allCards=()=>S.books.flatMap(b=>b.cards.map(c=>({...c,book:b})));
-const coverHTML=(b,cls='')=>`<button class="cover ${cls}" data-book="${esc(b.id)}" style="background:linear-gradient(160deg,hsl(${b.hue} 80% 56%),hsl(${(b.hue+40)%360} 70% 36%))"><b>${esc(b.title)}</b><i>${esc(b.author||'')}</i></button>`;
+const COVERS=[['grad','Degradado'],['clasico','Clásico'],['minimal','Minimal'],['noche','Noche'],['papel','Pastel']];
+function coverStyle(b){const h=b.hue||0,st=b.cover||'grad';
+ if(b.coverImg)return `background:linear-gradient(180deg,rgb(0 0 0/0) 35%,rgb(0 0 0/.75)),url(${b.coverImg}) center/cover`;
+ if(st==='clasico')return `background:hsl(${h} 55% 26%);--gold:hsl(45 70% 62%)`;
+ if(st==='minimal')return `background:#fffaf2;color:#1d1a16;--bar:hsl(${h} 75% 52%)`;
+ if(st==='noche')return `background:radial-gradient(circle at 80% 15%,hsl(${h} 90% 60%/.55),transparent 55%),#15131a;--neon:hsl(${h} 95% 68%)`;
+ if(st==='papel')return `background:hsl(${h} 70% 86%);color:hsl(${h} 50% 20%)`;
+ return `background:linear-gradient(160deg,hsl(${h} 80% 56%),hsl(${(h+40)%360} 70% 36%))`}
+const coverHTML=(b,cls='')=>`<button class="cover cv-${b.coverImg?'foto':esc(b.cover||'grad')} ${cls}" data-book="${esc(b.id)}" style="${coverStyle(b)}"><b>${esc(b.title)}</b><i>${esc(b.author||'')}</i></button>`;
+async function coverFromFile(file){const img=await createImageBitmap(file).catch(()=>null);if(!img)return null;const W=300,H=450,c=document.createElement('canvas');c.width=W;c.height=H;const k=Math.max(W/img.width,H/img.height),w=img.width*k,h=img.height*k;c.getContext('2d').drawImage(img,(W-w)/2,(H-h)/2,w,h);return c.toDataURL('image/jpeg',.72)}
 function markDay(){const d=today();if(!S.profile.days.includes(d)){S.profile.days=[...S.profile.days.slice(-60),d];persist('profile','me')}}
 function streak(){let n=0,d=new Date();const set=new Set(S.profile.days);if(!set.has(today()))d=new Date(Date.now()-DAY);while(set.has(d.toISOString().slice(0,10))){n++;d=new Date(d-DAY)}return n}
 const dueCards=()=>allCards().filter(c=>(c.due||0)<=Date.now());
@@ -351,13 +371,20 @@ function renderHome(){
 
 function renderLibrary(){$('#covers').innerHTML=S.books.map(b=>coverHTML(b,'big')).join('')+`<a href="#escanear" class="cover big" style="background:var(--card);color:var(--mute);box-shadow:inset 0 0 0 2px var(--line);justify-content:center;align-items:center;text-decoration:none"><b style="font-size:30px">+</b><i>Añadir</i></a>`}
 
+function coverEditor(b){const HUES=[8,28,45,140,170,200,225,265,300,335];
+ return `<p class="small muted" style="margin:12px 0 6px">Estilo</p><div class="cvpick">${COVERS.map(([k,n])=>`<button class="cover cv-${k} ${!b.coverImg&&(b.cover||'grad')===k?'sel':''}" data-cvst="${k}" style="${coverStyle({...b,cover:k,coverImg:''})}" aria-label="${n}"><b>${n}</b></button>`).join('')}</div>
+ <p class="small muted" style="margin:10px 0 0">Color</p><div class="hues">${HUES.map(h=>`<button data-cvhue="${h}" class="${Math.abs((b.hue||0)-h)<8?'sel':''}" style="background:hsl(${h} 75% 52%)" aria-label="Color ${h}"></button>`).join('')}</div>
+ <div class="row wrap" style="margin-top:14px"><label class="btn ghost" style="flex:1;text-align:center;cursor:pointer">📷 ${b.coverImg?'Cambiar foto':'Usar una foto'}<input type="file" accept="image/*" id="cvFile" hidden></label>${b.coverImg?`<button class="btn ghost" data-cvrm="1">Quitar foto</button>`:''}</div>
+ <p class="small muted" style="margin:8px 0 0">Haz una foto a la portada real del libro y la verás en tu estantería.</p>`}
+function refreshCover(b){b.updatedAt=Date.now();persist('book',b.id);const y=scrollY;openBook(b.id);const box=$('#cvBox');if(box)box.open=true;scrollTo(0,y);renderHome();renderLibrary()}
 function openBook(id){
- const b=S.books.find(x=>x.id===id);if(!b)return;
+ const b=S.books.find(x=>x.id===id);if(!b)return;S.openId=id;
  if(location.hash!=='#biblioteca'){$('#bookView').dataset.keep='1';location.hash='#biblioteca'}$('#libList').hidden=true;const v=$('#bookView');v.hidden=false;
  v.innerHTML=`<button class="pill" id="backLib">← Biblioteca</button>
   <div class="row" style="align-items:flex-end">${coverHTML(b,'big')}<div><h1 style="font-size:26px">${esc(b.title)}</h1><p class="muted" style="margin:6px 0 10px">${esc(b.author||'')}</p><span class="chip">${b.chapters.length} capítulos</span> <span class="chip c">${b.cards.length} tarjetas</span></div></div>
   <div class="row wrap"><button class="btn coral" data-addch="${esc(b.id)}">+ Nuevo capítulo</button><button class="btn ghost" data-study="${esc(b.id)}">Estudiar sus tarjetas</button></div>
   ${b.chapters.map((ch,i)=>`<details class="card" data-ch="${esc(ch.id)}" ${i===b.chapters.length-1?'open':''}><summary>${esc(ch.title)} ${ch.pages?`<span class="small muted">· págs. ${esc(ch.pages)}</span>`:''}</summary>${ch.keyIdea?`<p class="key" style="margin-top:12px">${esc(ch.keyIdea)}</p>`:''}<ul class="sum fv">${(ch.summary||[]).map((s,j)=>{const on=(ch.favs||[]).includes(j);return `<li><span>${esc(s)}</span><button class="hb ${on?'on':''}" data-qfav="${esc(b.id)}|${esc(ch.id)}|${j}" aria-label="Frase favorita">${on?ICON.heart:ICON.heartO}</button></li>`}).join('')}</ul><label class="small muted" style="display:block;margin:14px 0 6px">Nota del capítulo</label><textarea class="ta" rows="2" data-chnote="${esc(b.id)}|${esc(ch.id)}" placeholder="Qué te llevas de este capítulo…">${esc(ch.note||'')}</textarea></details>`).join('')}
+  <details class="card" id="cvBox"><summary>Portada</summary>${coverEditor(b)}</details>
   <div class="card stack"><h3>Mis notas</h3><textarea id="notes" class="ta" rows="5" placeholder="Lo que quieres recordar de este libro…">${esc(b.notes||'')}</textarea></div>
   <button class="btn ghost" data-delbook="${esc(b.id)}" style="color:var(--coral)">Eliminar libro</button>`;
  $('#notes').addEventListener('input',e=>{b.notes=e.target.value;b.updatedAt=Date.now();persist('book',b.id)});
@@ -532,6 +559,8 @@ document.addEventListener('click',async e=>{
  if(t.dataset.grade){const ok=t.dataset.grade==='1',el=$('.swipe');if(el){el.style.transform=`translateX(${ok?600:-600}px) rotate(${ok?30:-30}deg)`;el.style.opacity=0;setTimeout(()=>answer(t.dataset.id,ok),200)}else answer(t.dataset.id,ok);return}
  if(t.dataset.qfav){const[bid,cid,j]=t.dataset.qfav.split('|');const b=S.books.find(x=>x.id===bid),ch=b?.chapters.find(x=>x.id===cid);if(!ch)return;const n=+j;ch.favs=ch.favs||[];const on=!ch.favs.includes(n);ch.favs=on?[...ch.favs,n]:ch.favs.filter(x=>x!==n);b.updatedAt=Date.now();persist('book',b.id);t.classList.toggle('on',on);t.innerHTML=on?ICON.heart:ICON.heartO;toast(on?'Frase guardada':'Frase quitada');renderHome();if(location.hash==='#tarjetas')renderDeck();return}
  if(t.dataset.cnote){const box=t.closest('.flash').querySelector('.cne');box.hidden=!box.hidden;if(!box.hidden)box.querySelector('textarea').focus();return}
+ if(t.dataset.cvst||t.dataset.cvhue||t.dataset.cvrm){const b=S.books.find(x=>x.id===S.openId);if(!b)return;
+  if(t.dataset.cvst){b.cover=t.dataset.cvst;b.coverImg=''}if(t.dataset.cvhue)b.hue=+t.dataset.cvhue;if(t.dataset.cvrm)b.coverImg='';refreshCover(b);return}
  if(t.dataset.remix){S.mix=null;renderDeck();return}
  if(t.parentElement?.classList.contains('seg')){S.deckMode=t.dataset.mode;if(S.deckMode==='exam')S.exam=null;renderDeck();return}
  if(t.dataset.opt!==undefined&&S.exam){const q=S.exam.qs[S.exam.i];if(q.ans!==null)return;q.ans=+t.dataset.opt;const ok=q.opts[q.ans]===q.c.mean;if(ok)S.exam.score++;
@@ -550,6 +579,7 @@ $('#deckBook').addEventListener('change',e=>{S.deckBook=e.target.value;S.exam=nu
 document.addEventListener('input',e=>{const el=e.target;
  if(el.dataset.chnote){const[bid,cid]=el.dataset.chnote.split('|');const b=S.books.find(x=>x.id===bid),ch=b?.chapters.find(x=>x.id===cid);if(!ch)return;ch.note=el.value;b.updatedAt=Date.now();persist('book',b.id)}
  if(el.dataset.cardnote){const{b,c}=findCard(el.dataset.cardnote);if(!c)return;c.note=el.value;b.updatedAt=Date.now();persist('book',b.id);const n=el.closest('.flash');let cn=n.querySelector('.cnote');if(!cn&&c.note){cn=document.createElement('div');cn.className='cnote';n.querySelector('.cne').before(cn)}if(cn){if(c.note)cn.innerHTML='<b>Mi nota</b>'+esc(c.note);else cn.remove()}n.querySelector('[data-cnote]').classList.toggle('on',!!c.note)}});
+document.addEventListener('change',async e=>{if(e.target.id!=='cvFile')return;const f=e.target.files[0];const b=S.books.find(x=>x.id===S.openId);if(!f||!b)return;toast('Preparando portada…');const u=await coverFromFile(f);if(!u){toast('No pude leer la foto');return}b.coverImg=u;refreshCover(b);toast('Portada lista')});
 $('#q').addEventListener('input',e=>runSearch(e.target.value));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#srch').hidden)closeSearch();if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();openSearch()}});
 $('#deck').addEventListener('change',e=>{if(e.target.id==='mixHide'&&S.mix){S.mix.hide=e.target.checked;renderDeck()}});

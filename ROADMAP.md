@@ -11,7 +11,7 @@ Reglas de producto (Carlos): resumen primero; tarjetas = expresión + significad
 2. Modo "Mezclar" en tarjetas + gestos de deslizar (derecha = la tengo, izquierda = repasar) + volteo animado — HECHO
 3. Notas por capítulo y por tarjeta; marcar frases del resumen como favoritas — HECHO
 4. Buscador global (libros, resúmenes, tarjetas) desde la cabecera — HECHO
-5. Portadas: varios estilos generados + usar la foto como portada
+5. Portadas: varios estilos generados + usar la foto como portada — HECHO
 6. Examen con más tipos: completar el hueco, emparejar, elegir la frase correcta
 7. Estadísticas: progreso semanal (barras), calendario de racha, palabras aprendidas por libro
 8. Escaneo: reordenar/quitar fotos, rotar, contador de tiempo ahorrado
