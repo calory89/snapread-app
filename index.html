@@ -47,6 +47,15 @@ nav.tabs a.scan span.ic{background:var(--coral);width:52px;height:52px;border-ra
 nav.tabs svg{width:24px;height:24px}
 .card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:18px}
 .stack>*+*{margin-top:14px}
+.xpwrap{display:block;width:100%;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.xpbox{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:20px;padding:12px 14px;box-shadow:var(--shadow)}
+.xplv{width:46px;height:46px;flex:none;border-radius:14px;background:linear-gradient(135deg,#ff5a36,#ffb800);color:#fff;font:800 22px Manrope,sans-serif;display:grid;place-items:center;box-shadow:0 6px 14px rgb(255 90 54/.35)}
+.xpbox b{font-family:Manrope,sans-serif}.xpbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 4px}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#ff5a36,#ffb800);border-radius:4px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.achs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ach{border-radius:14px;padding:10px 6px;text-align:center;background:var(--bg);opacity:.45;filter:grayscale(1)}
+.ach.on{opacity:1;filter:none;background:var(--coral2)}.ach span{font-size:26px;display:block}.ach b{display:block;font-size:12px;margin-top:2px}.ach i{display:block;font-style:normal;font-size:10.5px;color:var(--mute)}
+.xppop{position:fixed;left:50%;top:38%;transform:translateX(-50%);font:800 22px Manrope,sans-serif;color:#ff5a36;z-index:31;pointer-events:none;animation:xpup 1s ease forwards;text-shadow:0 2px 8px rgb(0 0 0/.15)}
+@keyframes xpup{from{opacity:0;transform:translate(-50%,10px) scale(.8)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}to{opacity:0;transform:translate(-50%,-50px)}}
+
 .toast{transform:translateX(-50%) translateY(12px)}.toast.on{transform:translateX(-50%) translateY(0)}
 .btn,.pill,.chipb,.opt,.ib,.express button,.sr{transition:transform .12s ease,background .2s,box-shadow .2s}
 .btn:active,.pill:active,.chipb:active,.opt:active,.ib:active,.express button:active,.sr:active{transform:scale(.96)}
@@ -248,6 +257,7 @@ details summary{cursor:pointer;font-weight:700}
     <section class="view" id="v-hoy">
       <div class="stack">
         <h1 id="hello">Hola</h1>
+        <button class="xpwrap" id="xpHome" data-openstats="1" aria-label="Ver progreso"></button>
         <div class="hero">
           <h1>Repaso de hoy</h1>
           <p id="dueTxt">Tienes tarjetas esperando.</p>
@@ -374,7 +384,7 @@ let db=null, me=null, tts=null, sample=null;
 const LS='snapread.v1';
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify({books:S.books,profile:S.profile}))}catch(e){}};
 const loadLocal=()=>{try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){S.books=d.books||[];Object.assign(S.profile,d.profile||{})}}catch(e){}};
-const seedBook=()=>{const b=JSON.parse(JSON.stringify(window.SEED_BOOK));b.cards=b.cards.map(([ch,e,m,ex])=>({id:uid(),ch,exp:e,mean:m,ex,fav:false,lvl:0,due:0}));for(const c of b.chapters){const[a,z]=String(c.pages||'').split(/[–-]/).map(Number);if(a&&z){c.words=(z-a+1)*300;c.saved=Math.round(c.words/150)-1}}return b};
+const seedBook=()=>{const b=JSON.parse(JSON.stringify(window.SEED_BOOK));b.cards=b.cards.map(([ch,e,m,ex])=>({id:uid(),ch,exp:e,mean:m,ex,fav:false,lvl:0,due:0}));return b};
 
 /* cola de escrituras: una por documento, solo si cambió */
 const pending=new Map(), writing=new Set(), lastJSON=new Map();
@@ -421,7 +431,7 @@ function coverStyle(b){const h=b.hue||0,st=b.cover||'grad';
  return `background:linear-gradient(160deg,hsl(${h} 80% 56%),hsl(${(h+40)%360} 70% 36%))`}
 const coverHTML=(b,cls='')=>`<button class="cover cv-${b.coverImg?'foto':esc(b.cover||'grad')} ${cls}" data-book="${esc(b.id)}" style="${coverStyle(b)}">${b.kind&&b.kind!=='book'?`<span class="kbadge">${b.kind==='article'?'📰':'📝'}</span>`:''}<b>${esc(b.title)}</b><i>${esc(b.author||'')}</i></button>`;
 async function coverFromFile(file){const img=await createImageBitmap(file).catch(()=>null);if(!img)return null;const W=300,H=450,c=document.createElement('canvas');c.width=W;c.height=H;const k=Math.max(W/img.width,H/img.height),w=img.width*k,h=img.height*k;c.getContext('2d').drawImage(img,(W-w)/2,(H-h)/2,w,h);return c.toDataURL('image/jpeg',.72)}
-function markDay(k='r'){const d=today();if(!S.profile.days.includes(d))S.profile.days=[...S.profile.days.slice(-400),d];
+function markDay(k='r'){gain(k);const d=today();if(!S.profile.days.includes(d))S.profile.days=[...S.profile.days.slice(-400),d];
  const L=S.profile.log=S.profile.log||{};const e=L[d]=L[d]||{r:0,ok:0,x:0,sc:0};e[k]=(e[k]||0)+1;if(k==='ok')e.r++;
  const ks=Object.keys(L).sort();if(ks.length>120)for(const x of ks.slice(0,ks.length-120))delete L[x];persist('profile','me')}
 function streak(){let n=0,d=new Date();const set=new Set(S.profile.days);if(!set.has(today()))d=new Date(Date.now()-DAY);while(set.has(d.toISOString().slice(0,10))){n++;d=new Date(d-DAY)}return n}
@@ -433,6 +443,7 @@ function renderHome(){
  $('#sCards').textContent=cards.length;$('#sKnown').textContent=cards.filter(c=>c.lvl>=3).length;
  const due=dueCards().length;$('#dueTxt').textContent=due?`${due} tarjetas listas para repasar. Unos minutos y listo.`:'Todo repasado. Escanea algo nuevo para seguir.';
  renderWeek();
+ const xh=$('#xpHome');if(xh)xh.innerHTML=xpHTML();
  const mins=S.books.reduce((a,b)=>a+b.chapters.reduce((x,c)=>x+(c.saved||0),0),0);const sv=$('#sSaved');if(sv)sv.textContent=mins>=60?Math.floor(mins/60)+'h'+String(mins%60).padStart(2,'0'):mins+'m';
  $('#homeShelf').innerHTML=S.books.map(b=>coverHTML(b)).join('')||'<p class="muted">Aún no hay libros.</p>';
  const rec=S.books.flatMap(b=>b.chapters.map(ch=>({b,ch}))).sort((x,y)=>(y.ch.at||0)-(x.ch.at||0)).slice(0,4);
@@ -486,6 +497,7 @@ function openStats(){const L=S.profile.log||{},set=new Set(S.profile.days),cards
  const ok=Object.values(L).reduce((a,e)=>a+(e.ok||0),0),rv=Object.values(L).reduce((a,e)=>a+(e.r||0),0);
  $('#stats').innerHTML=`<div class="srow" style="padding:10px 6px 10px 16px"><b style="flex:1;color:var(--ink);font:800 20px Manrope,sans-serif">Tu progreso</b><button class="pill" data-closestats="1">Cerrar</button></div>
  <div class="sres stack">
+  ${xpHTML()}
   <div class="kpis"><div><b>🔥 ${streak()}</b><span>racha actual</span></div><div><b>${bestStreak()}</b><span>mejor racha</span></div><div><b>${set.size}</b><span>días activos</span></div></div>
   <div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0">Últimos 7 días</h3><span class="small muted">${tot} actividades</span></div>${barsHTML(w)}</div>
   <div class="card"><h3 style="margin:0">Calendario de racha</h3>
@@ -494,8 +506,39 @@ function openStats(){const L=S.profile.log||{},set=new Set(S.profile.days),cards
    <div class="lvbar"><i style="width:${kn/T*100}%;background:var(--teal)"></i><i style="width:${lr/T*100}%;background:var(--coral)"></i><i style="width:${nw/T*100}%;background:var(--line)"></i></div>
    <div class="legend"><span><i style="background:var(--teal)"></i>dominadas ${kn}</span><span><i style="background:var(--coral)"></i>aprendiendo ${lr}</span><span><i style="background:var(--line)"></i>nuevas ${nw}</span></div></div>
   <div class="saved"><span style="font-size:26px">⏱</span><div><b>${(()=>{const m=S.books.reduce((a,b)=>a+b.chapters.reduce((x,c)=>x+(c.saved||0),0),0);return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+' min'})()}</b><div class="small">de lectura ahorrados con tus resúmenes</div></div></div>
+  <div class="card"><h3 style="margin:0 0 10px">Logros · ${(S.profile.ach||[]).length}/${ACH.length}</h3>${achHTML()}</div>
   <div class="kpis"><div><b>${S.books.length}</b><span>libros</span></div><div><b>${S.books.reduce((a,b)=>a+b.chapters.length,0)}</b><span>resúmenes</span></div><div><b>${rv?Math.round(ok/rv*100)+'%':'—'}</b><span>aciertos</span></div></div>
  </div>`;$('#stats').hidden=false}
+
+/* ---------- XP, niveles y logros ---------- */
+const XPK={r:5,ok:10,x:8,sc:30,pf:40,xr:15};
+const LEVELS=['Lector curioso','Lector ágil','Devorador de páginas','Cazador de expresiones','Políglota en marcha','Mente brillante','Sabio de bolsillo','Leyenda SnapRead'];
+function lvlOf(xp){let l=0;while(xp>=50*(l+1)*(l+2)/2*2)l++;return l}
+function lvlFloor(l){return 50*l*(l+1)}
+function gain(k){const P=S.profile;P.cnt=P.cnt||{};P.cnt[k]=(P.cnt[k]||0)+1;const before=lvlOf(P.xp||0);P.xp=(P.xp||0)+(XPK[k]||3);
+ popXP(XPK[k]||3);const after=lvlOf(P.xp);if(after>before){setTimeout(()=>{confetti(90);toast(`¡Nivel ${after+1}! Ahora eres «${LEVELS[Math.min(after,LEVELS.length-1)]}»`)},400)}
+ setTimeout(checkAch,50)}
+function popXP(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const e=document.createElement('div');e.className='xppop';e.textContent='+'+n+' XP';document.body.appendChild(e);setTimeout(()=>e.remove(),1000)}
+const ACH=[
+ ['first','📸','Primera lectura','Resume tu primer texto',P=>(P.cnt?.sc||0)>=1],
+ ['rev50','🔁','Repetidor','50 repasos',P=>(P.cnt?.r||0)+(P.cnt?.ok||0)>=50],
+ ['rev300','🏋️','Gimnasio mental','300 repasos',P=>(P.cnt?.r||0)+(P.cnt?.ok||0)>=300],
+ ['known10','🧠','10 dominadas','10 expresiones dominadas',()=>allCards().filter(c=>c.lvl>=3).length>=10],
+ ['known50','💎','50 dominadas','50 expresiones dominadas',()=>allCards().filter(c=>c.lvl>=3).length>=50],
+ ['streak3','🔥','Racha de 3','3 días seguidos',()=>bestStreak()>=3],
+ ['streak7','⚡','Semana perfecta','7 días seguidos',()=>bestStreak()>=7],
+ ['streak30','👑','Imparable','30 días seguidos',()=>bestStreak()>=30],
+ ['perfect','🏆','Examen perfecto','Acierta todo un examen',P=>(P.cnt?.pf||0)>=1],
+ ['exam10','🎯','Examinador','10 respuestas de examen',P=>(P.cnt?.x||0)>=10],
+ ['express','⏱️','Exprés','Haz una lectura exprés',P=>(P.cnt?.xr||0)>=1],
+ ['fav5','⭐','Coleccionista','5 favoritas',()=>allCards().filter(c=>c.fav).length+favQuotes().length>=5],
+ ['books3','📚','Biblioteca','3 libros o textos',()=>S.books.length>=3],
+ ['saved60','⌛','Una hora ganada','60 min ahorrados',()=>S.books.reduce((a,b)=>a+b.chapters.reduce((x,c)=>x+(c.saved||0),0),0)>=60]];
+function checkAch(){const P=S.profile;P.ach=P.ach||[];const got=ACH.filter(a=>!P.ach.includes(a[0])&&a[4](P));if(!got.length)return;
+ P.ach.push(...got.map(a=>a[0]));persist('profile','me');const a=got[0];setTimeout(()=>{toast(`${a[1]} Logro: ${a[2]}`);confetti(50)},700)}
+function xpHTML(){const P=S.profile,xp=P.xp||0,l=lvlOf(xp),lo=lvlFloor(l),hi=lvlFloor(l+1);
+ return `<div class="xpbox"><div class="xplv">${l+1}</div><div style="flex:1;min-width:0"><b>${LEVELS[Math.min(l,LEVELS.length-1)]}</b><div class="xpbar"><i style="width:${Math.round((xp-lo)/(hi-lo)*100)}%"></i></div><span class="small muted">${xp} XP · faltan ${hi-xp} para el nivel ${l+2}</span></div></div>`}
+function achHTML(){const P=S.profile,got=new Set(P.ach||[]);return `<div class="achs">${ACH.map(a=>`<div class="ach ${got.has(a[0])?'on':''}" title="${esc(a[3])}"><span>${a[1]}</span><b>${a[2]}</b><i>${a[3]}</i></div>`).join('')}</div>`}
 
 /* ---------- vacíos, confeti y tema ---------- */
 const ILL={
@@ -537,7 +580,7 @@ function readerClick(t){
  if(t.dataset.rd){const[bid,cid,m]=t.dataset.rd.split('|');openReader(bid,cid,m);return true}
  if(t.dataset.say){if(speaking)stopSay();else if(S.reader)say(S.reader.items);return true}
  if(t.dataset.saych){const[bid,cid]=t.dataset.saych.split('|');const{ch}=chapterById(bid,cid);if(!ch)return true;if(speaking){stopSay();return true}const L=S.profile.nativeLang;say([ch.keyIdea&&{text:ch.keyIdea,language:L},...(ch.summary||[]).map(x=>({text:x,language:L}))].filter(Boolean));return true}
- if(t.dataset.closereader){stopSay();clearInterval(S.rdT);$('#reader').hidden=true;if(t.dataset.closereader==='done'){markDay('r');toast('Lectura exprés hecha 🔥');confetti(40);renderHome()}return true}
+ if(t.dataset.closereader){stopSay();clearInterval(S.rdT);$('#reader').hidden=true;if(t.dataset.closereader==='done'){markDay('xr');toast('Lectura exprés hecha 🔥');confetti(40);renderHome()}return true}
  if(t.id==='expressBtn'||t.id==='expressBtn5'){const rec=S.books.flatMap(b=>b.chapters.map(ch=>({b,ch}))).sort((x,y)=>(y.ch.at||0)-(x.ch.at||0));const pick=rec[Math.floor(Math.random()*Math.min(rec.length,6))];if(pick)openReader(pick.b.id,pick.ch.id,t.dataset.m||'1');else toast('Escanea algo primero');return true}
  return false}
 
@@ -640,7 +683,7 @@ function renderExam(){const d=$('#deck');if(deckCards().length<3){d.innerHTML=em
  const kind=S.profile.examType||'mix';
  const picker=`<div class="chips">${EXTYPES.map(([k,n])=>`<button class="chipb ${kind===k?'on':''}" data-extype="${k}">${n}</button>`).join('')}</div>`;
  if(!S.exam)startExam();const E=S.exam;
- if(E.i>=E.qs.length){const pct=E.score/E.qs.length;if(pct===1&&!E.cel){E.cel=1;setTimeout(confetti,150)}d.innerHTML=`${picker}<div class="card empty"><div class="big">${pct===1?'🏆':pct>=.6?'💪':'📚'}</div><h1>${E.score} / ${E.qs.length}</h1><p class="muted">${pct===1?'Perfecto. Estas ya son tuyas.':'Las que fallaste vuelven antes a tu repaso.'}</p><button class="btn coral" id="examAgain">Otro examen</button></div>`;return}
+ if(E.i>=E.qs.length){const pct=E.score/E.qs.length;if(pct===1&&!E.cel){E.cel=1;setTimeout(confetti,150);markDay('pf')}d.innerHTML=`${picker}<div class="card empty"><div class="big">${pct===1?'🏆':pct>=.6?'💪':'📚'}</div><h1>${E.score} / ${E.qs.length}</h1><p class="muted">${pct===1?'Perfecto. Estas ya son tuyas.':'Las que fallaste vuelven antes a tu repaso.'}</p><button class="btn coral" id="examAgain">Otro examen</button></div>`;return}
  const q=E.qs[E.i],done=q.ans!==null,sent=(q.c.ex||[])[0]||q.c.exp;
  const LBL={mean:'Lee la frase y deduce',gap:'Rellena el hueco',pick:'Elige la frase',match:'Empareja cada expresión con su significado'};
  let body='';
@@ -723,7 +766,7 @@ function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:'hoy'
  $$('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+t));$$('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.tab===t));
  if(t==='biblioteca'){if($('#bookView').dataset.keep)delete $('#bookView').dataset.keep;else{$('#bookView').hidden=true;$('#libList').hidden=false}}
  if(t==='hoy')renderHome();if(t==='tarjetas')renderDeck();if(t==='escanear'){if(!$('#scanResult').hidden&&!S.files.length){}else renderScanForm()}}
-function render(){renderHome();renderLibrary();renderDeck();renderScanForm();
+function render(){setTimeout(checkAch,1200);renderHome();renderLibrary();renderDeck();renderScanForm();
  const P=S.profile;$('#nativeLang').value=P.nativeLang;$('#targetLang').value=P.targetLang;$('#level').value=P.level;$('#examSize').value=String(P.examSize);$('#theme').value=P.theme||'auto';applyTheme()}
 
 document.addEventListener('click',async e=>{
