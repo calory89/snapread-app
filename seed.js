@@ -1,0 +1,87 @@
+// Datos de ejemplo: The Whole-Brain Child (caps. 1-4). Solo se cargan si la biblioteca está vacía.
+window.SEED_BOOK = {
+  id: "whole-brain-child",
+  title: "The Whole-Brain Child",
+  author: "Daniel J. Siegel y Tina Payne Bryson",
+  lang: "en",
+  hue: 14,
+  createdAt: 1795900000000,
+  notes: "",
+  chapters: [
+    { id: "c1", title: "Cap. 1 · Parenting with the Brain in Mind", pages: "1–13",
+      keyIdea: "No tapes las emociones de tu hijo: ayúdale a entender lo que pasa.",
+      summary: [
+        "El cerebro tiene partes que deben trabajar en equipo: lógica (izquierda) con emoción (derecha) y reflexión (arriba) con instinto (abajo). Eso es la integración.",
+        "Rabietas y dramas son falta de integración: la emoción manda sobre la lógica.",
+        "El cerebro se moldea con la experiencia toda la vida; lo que vive tu hijo contigo le cablea el cerebro.",
+        "Marco, de 2 años, supera el susto de un accidente porque su madre le ayuda a contar la historia una y otra vez.",
+        "El río del bienestar: a un lado el caos, al otro la rigidez. La salud mental es ir por el centro."
+      ] },
+    { id: "c2", title: "Cap. 2 · Two Brains Are Better Than One", pages: "14–35",
+      keyIdea: "Cuando alguien está desbordado, la lógica no entra hasta que conectas con su emoción.",
+      summary: [
+        "Izquierdo: lógico, literal, lingüístico y lineal. Derecho: emociones, cuerpo, imágenes, recuerdos y contexto.",
+        "Solo derecho = inundación emocional. Solo izquierdo = desierto emocional.",
+        "Estrategia 1, Connect and Redirect: primero conectar (contacto, tono, escucha) y después redirigir con lógica.",
+        "Estrategia 2, Name it to tame it: contar la historia de lo que asustó calma la emoción.",
+        "Para los padres: primero conectar, después resolver."
+      ] },
+    { id: "c3", title: "Cap. 3 · Building the Staircase of the Mind", pages: "37–65",
+      keyIdea: "La planta de arriba está en obras hasta los 25 años: ajusta tus expectativas.",
+      summary: [
+        "El cerebro es una casa: abajo instintos, rabia y miedo (amígdala); arriba planificar, decidir, empatía y moral.",
+        "La amígdala puede secuestrar la planta de arriba y cerrar la escalera.",
+        "Rabieta de arriba (elegida): límites firmes. Rabieta de abajo (perdió el control): calma y cariño primero.",
+        "Estrategias 3, 4 y 5: apelar a la planta de arriba, ejercitarla como un músculo y mover el cuerpo para calmar la mente.",
+        "Si pierdes los nervios: no hagas daño, apártate, muévete y repara rápido."
+      ] },
+    { id: "c4", title: "Cap. 4 · Kill the Butterflies!", pages: "66–91",
+      keyIdea: "Lo que no se recuerda conscientemente nos controla; contarlo lo desactiva.",
+      summary: [
+        "La memoria funciona por asociaciones y cambia cada vez que recordamos.",
+        "Memoria implícita (automática, sin saber que recuerdas) frente a explícita (recuerdo consciente).",
+        "Un recuerdo implícito malo es una mina enterrada; el hipocampo junta las piezas y lo hace explícito.",
+        "HALT: revisa si tiene hambre, está enfadado, solo o cansado antes de buscar traumas.",
+        "Estrategias 6 y 7: el mando a distancia de la mente y recordar a diario con preguntas concretas."
+      ] }
+  ],
+  cards: [
+    ["c1","to thrive","Prosperar, florecer.",["Kids thrive with routine.","Our business is thriving."]],
+    ["c1","to defuse","Calmar o desactivar una situación tensa.",["She defused the argument with a joke.","A hug can defuse a tantrum."]],
+    ["c1","to resurface","Volver a aparecer.",["Old fears can resurface years later.","The problem resurfaced last week."]],
+    ["c1","albeit","Aunque, si bien (formal).",["It worked, albeit slowly.","A small, albeit important, change."]],
+    ["c1","No pressure, right?","\"Sin presión, ¿eh?\", dicho con ironía.",["The investors arrive in ten minutes. No pressure, right?"]],
+    ["c1","to get someone's mind off something","Distraer a alguien de algo.",["A walk will get your mind off work."]],
+    ["c1","The more…, the more…","Cuanto más…, más…",["The more you read, the faster you learn.","The sooner, the better."]],
+    ["c2","to freak out","Flipar, perder los nervios.",["She freaked out when she saw the bill.","Don't freak out, it's fine."]],
+    ["c2","to stall","Dar largas, ganar tiempo.",["He's stalling bedtime.","The client keeps stalling the payment."]],
+    ["c2","to feel felt","Sentirse comprendido.",["When you listen, your child feels felt."]],
+    ["c2","to come down hard on someone","Ser muy duro con alguien.",["Don't come down hard on him; he's only four."]],
+    ["c2","to backfire","Salir el tiro por la culata.",["The discount backfired: people thought it was low quality."]],
+    ["c2","to come to terms with","Asumir, aceptar.",["He came to terms with losing the deal."]],
+    ["c2","to do the trick","Funcionar, resolverlo.",["A coffee usually does the trick."]],
+    ["c2","to kick in","Empezar a funcionar o hacer efecto.",["The medicine kicked in after twenty minutes."]],
+    ["c2","out of nowhere","De la nada.",["A car came out of nowhere."]],
+    ["c2","Had I known…","Inversión condicional: \"si lo hubiera sabido…\".",["Had I known, I would have called you."]],
+    ["c3","to flip your lid","Perder los papeles, explotar.",["He flipped his lid when the flight was cancelled."]],
+    ["c3","to hijack","Secuestrar, tomar el control.",["Fear hijacked my thinking.","He hijacked the meeting."]],
+    ["c3","to throw a fit","Coger una rabieta.",["She threw a fit in the supermarket."]],
+    ["c3","to push someone's buttons","Sacar de quicio a alguien a propósito.",["My brother knows how to push my buttons."]],
+    ["c3","to give in","Ceder (ojo: give up = rendirse).",["Don't give in to his demands."]],
+    ["c3","wiggle room","Margen de maniobra.",["There's no wiggle room on the price."]],
+    ["c3","to draw the line","Poner un límite.",["I draw the line at calls on Sundays."]],
+    ["c3","a get-out-of-jail-free card","Comodín para librarse de las consecuencias.",["Being tired isn't a get-out-of-jail-free card."]],
+    ["c3","to take a breather","Tomarse un respiro.",["Let's take a breather and come back in ten minutes."]],
+    ["c3","The last thing I need is…","Lo que menos necesito es…",["The last thing I need is another meeting."]],
+    ["c4","There's no way I'm…","Ni de broma voy a…",["There's no way I'm working this weekend."]],
+    ["c4","butterflies in my stomach","Nervios en el estómago.",["I always get butterflies before a pitch."]],
+    ["c4","to sign someone up for","Apuntar a alguien a algo.",["We signed him up for swimming lessons."]],
+    ["c4","to be baffled","Estar desconcertado.",["I'm baffled by his reaction."]],
+    ["c4","to be taken aback","Quedarse descolocado.",["I was taken aback by the price."]],
+    ["c4","to turn down","Rechazar.",["She turned down the job offer."]],
+    ["c4","deep-seated","Arraigado, profundo.",["A deep-seated fear of failure."]],
+    ["c4","to come unglued","Desmoronarse, perder el control.",["I came unglued when the baby wouldn't stop crying."]],
+    ["c4","to get a handle on","Entender bien algo o tenerlo controlado.",["I need to get a handle on our cash flow."]],
+    ["c4","to ring true","Sonar convincente.",["His excuse didn't ring true."]]
+  ]
+};

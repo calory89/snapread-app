@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff5a36">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>SnapRead</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rápido, cálido, de bolsillo; un compañero de lectura, no un profesor.
+   IDEA: la página de un libro con un marcapáginas: cada foto se vuelve una ficha que guardas.
+   PICTURE: la tarjeta de expresión grande, como una ficha de papel que se gira.
+   COLOUR and TYPE: papel cálido + tinta casi negra + coral como marcapáginas + verde azulado de apoyo; Manrope 800 / Inter.
+   LAYOUT: app móvil: cabecera fina, contenido en una columna, barra de pestañas fija abajo; en escritorio, columna centrada de 560px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf6ef,#131214);--card:light-dark(#ffffff,#1e1c20);--ink:light-dark(#1c1a1e,#f4efe8);
+--mute:light-dark(#6d6670,#a59ea8);--line:light-dark(#ece4d9,#2d2a30);
+--coral:#ff5a36;--coral2:light-dark(#ffe3da,#3a211b);--teal:light-dark(#0f766e,#4fd1c5);--teal2:light-dark(#d9f1ee,#15302d);
+--shadow:0 1px 2px rgb(0 0 0/.06),0 8px 24px rgb(60 40 20/.08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:30px;font-weight:800}h2{font-size:21px;font-weight:800}h3{font-size:17px;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom))}
+header.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 18px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:8px;font:800 19px Manrope,sans-serif}
+.top .sp{flex:1}
+.pill{border:0;background:var(--card);box-shadow:var(--shadow);border-radius:999px;padding:8px 12px;font-size:14px;font-weight:600;display:inline-flex;gap:6px;align-items:center;min-height:40px}
+main{padding:6px 18px 24px}
+section.view{display:none;animation:in .25s ease}section.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+nav.tabs .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:560px}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:600;color:var(--mute);text-decoration:none;padding:6px 0;border-radius:14px}
+nav.tabs a.on{color:var(--coral)}
+nav.tabs a.scan{color:#fff}
+nav.tabs a.scan span.ic{background:var(--coral);width:52px;height:52px;border-radius:18px;display:grid;place-items:center;margin-top:-22px;box-shadow:0 8px 20px rgb(255 90 54/.45)}
+nav.tabs svg{width:24px;height:24px}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:18px}
+.stack>*+*{margin-top:14px}
+.muted{color:var(--mute)}.small{font-size:13.5px}
+.row{display:flex;gap:10px;align-items:center}.row.wrap{flex-wrap:wrap}
+.btn{border:0;border-radius:16px;min-height:48px;padding:12px 18px;font-weight:700;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.coral{background:var(--coral);color:#fff}.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.block{width:100%}.btn[disabled]{opacity:.45}
+.hero{background:var(--coral);color:#fff;border-radius:26px;padding:22px;position:relative;overflow:hidden}
+.hero h1{font-size:28px}.hero p{margin:6px 0 16px;opacity:.92}
+.hero .btn{background:#fff;color:#1c1a1e}
+.hero svg.deco{position:absolute;right:-18px;bottom:-22px;width:150px;opacity:.95}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.stat b{display:block;font:800 26px Manrope,sans-serif}.stat span{font-size:12.5px;color:var(--mute)}
+.shelf{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px}
+.shelf>*{scroll-snap-align:start;flex:none}
+.cover{width:112px;aspect-ratio:2/3;border-radius:8px 14px 14px 8px;padding:12px 10px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:inset 6px 0 0 rgb(0 0 0/.18),0 10px 20px rgb(0 0 0/.18);border:0;text-align:left}
+.cover b{font:800 14px/1.15 Manrope,sans-serif}.cover i{font-style:normal;font-size:10.5px;opacity:.85}
+.cover.big{width:120px}
+.list>*{display:block;width:100%;text-align:left;border:0;background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+.list>*+*{margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:600;background:var(--teal2);color:var(--teal)}
+.chip.c{background:var(--coral2);color:var(--coral)}
+ul.sum{margin:8px 0 0;padding-left:20px}ul.sum li+li{margin-top:6px}
+.key{border-left:4px solid var(--coral);padding:8px 12px;background:var(--coral2);border-radius:0 12px 12px 0;font-weight:600}
+/* tarjeta de expresión */
+.flash{background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:22px;position:relative}
+.flash .exp{font:800 26px/1.15 Manrope,sans-serif;padding-right:70px}
+.flash .mean{margin-top:10px;font-size:18px;font-weight:600;color:var(--teal)}
+.flash .ex{margin:14px 0 0;padding:0;list-style:none}
+.flash .ex li{padding:10px 12px;border-radius:12px;background:var(--bg);font-style:italic}
+.flash .ex li+li{margin-top:8px}
+.flash .acts{position:absolute;top:14px;right:14px;display:flex;gap:6px}
+.ib{width:44px;height:44px;border-radius:14px;border:0;background:var(--bg);display:grid;place-items:center}
+.ib svg{width:22px;height:22px}.ib.on{color:var(--coral)}
+.meter{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--coral);border-radius:9px}
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;box-shadow:var(--shadow)}
+.seg button{flex:1;border:0;background:transparent;border-radius:11px;min-height:40px;font-weight:700;color:var(--mute)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+label.f{display:block;font-size:13.5px;font-weight:600;color:var(--mute)}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:6px;font-size:16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:12px 14px;min-height:48px}
+textarea{resize:vertical}
+.drop{border:2px dashed color-mix(in srgb,var(--coral) 55%,var(--line));border-radius:24px;padding:28px 18px;text-align:center;background:var(--card);display:block;cursor:pointer}
+.drop svg{width:56px;height:56px;color:var(--coral)}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.thumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px;font-weight:600;min-height:52px}
+.opt+.opt{margin-top:10px}.opt.ok{border-color:var(--teal);background:var(--teal2)}.opt.ko{border-color:var(--coral);background:var(--coral2)}
+mark{background:var(--coral2);color:inherit;border-radius:6px;padding:0 4px;font-weight:700}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:600;z-index:9;opacity:0;transition:.25s;pointer-events:none}.toast.on{opacity:1}
+.empty{text-align:center;padding:30px 10px}
+.loader{display:flex;gap:6px;justify-content:center;padding:20px}.loader i{width:10px;height:10px;border-radius:50%;background:var(--coral);animation:b 1s infinite}.loader i:nth-child(2){animation-delay:.15s}.loader i:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{transform:translateY(-8px);opacity:.5}}
+/* login */
+.login{position:fixed;inset:0;z-index:20;background:var(--coral);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:calc(40px + env(safe-area-inset-top)) 26px calc(30px + env(safe-area-inset-bottom))}
+.login h1{font-size:40px;margin-top:22px}.login p{font-size:17px;opacity:.95;max-width:30ch}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border:0;border-radius:16px;background:#fff;color:#1c1a1e;font-weight:700;font-size:16px}
+.login .fine{font-size:12.5px;opacity:.85;text-align:center;margin-top:10px}
+details summary{cursor:pointer;font-weight:700}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="login" id="login" hidden>
+  <div>
+    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="40" height="46" rx="8" fill="#fff"/><path d="M14 22h22M14 30h22M14 38h14" stroke="#ff5a36" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="18" r="12" fill="#1c1a1e"/><path d="M48 11l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/></svg>
+    <h1>Lee más rápido.<br>Aprende idiomas sin darte cuenta.</h1>
+    <p>Haz una foto a cualquier página. SnapRead te la resume y convierte cada expresión nueva en una tarjeta para aprender.</p>
+  </div>
+  <div>
+    <button class="gbtn" id="gLogin"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuar con Google</button>
+    <p class="fine" id="loginNote">Tu progreso se guarda en tu cuenta.</p>
+  </div>
+</div>
+
+<div class="app">
+  <header class="top">
+    <div class="brand"><svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="40" height="46" rx="8" fill="#ff5a36"/><path d="M14 22h22M14 30h22M14 38h14" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="18" r="12" fill="currentColor"/><path d="M48 11l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ff5a36"/></svg>SnapRead</div>
+    <div class="sp"></div>
+    <button class="pill" id="streakPill" aria-label="Racha de días"><span>🔥</span><span id="streakN">0</span></button>
+  </header>
+
+  <main>
+    <section class="view" id="v-hoy">
+      <div class="stack">
+        <h1 id="hello">Hola</h1>
+        <div class="hero">
+          <h1>Repaso de hoy</h1>
+          <p id="dueTxt">Tienes tarjetas esperando.</p>
+          <button class="btn" data-go="tarjetas" data-mode="learn">Empezar repaso</button>
+          <svg class="deco" viewBox="0 0 160 160" aria-hidden="true"><rect x="40" y="30" width="90" height="110" rx="14" fill="#fff" opacity=".25" transform="rotate(12 85 85)"/><rect x="30" y="34" width="90" height="110" rx="14" fill="#fff"/><path d="M48 66h54M48 82h40M48 98h48" stroke="#ff5a36" stroke-width="7" stroke-linecap="round"/></svg>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="sBooks">0</b><span>libros</span></div>
+          <div class="stat"><b id="sCards">0</b><span>tarjetas</span></div>
+          <div class="stat"><b id="sKnown">0</b><span>dominadas</span></div>
+        </div>
+        <div class="row"><h2>Tu biblioteca</h2><div style="flex:1"></div><a href="#biblioteca" class="small muted">Ver todo</a></div>
+        <div class="shelf" id="homeShelf"></div>
+        <h2>Últimos resúmenes</h2>
+        <div class="list" id="recent"></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-escanear">
+      <div class="stack" id="scanForm">
+        <h1>Escanear</h1>
+        <p class="muted">Fotos de un libro, un artículo o cualquier texto. Te devuelvo el resumen y las expresiones que merece la pena aprender.</p>
+        <label class="drop" for="pics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>
+          <h3>Hacer foto o elegir imágenes</h3>
+          <span class="small muted">Puedes subir varias páginas a la vez</span>
+        </label>
+        <input type="file" id="pics" accept="image/*" capture="environment" multiple hidden>
+        <div class="thumbs" id="thumbs"></div>
+        <label class="f">Libro o texto
+          <select id="bookSel"></select>
+        </label>
+        <div id="newBook" class="stack">
+          <label class="f">Título (si lo dejas vacío, lo detecto de la foto)<input id="nbTitle" autocomplete="off"></label>
+          <label class="f">Autor<input id="nbAuthor" autocomplete="off"></label>
+        </div>
+        <label class="f">Capítulo o sección (opcional)<input id="chTitle" placeholder="Ej.: Capítulo 5" autocomplete="off"></label>
+        <button class="btn coral block" id="goScan" disabled>Resumir y crear tarjetas</button>
+        <p class="small muted" id="aiNote"></p>
+      </div>
+      <div id="scanBusy" hidden class="card" style="text-align:center">
+        <div class="loader"><i></i><i></i><i></i></div>
+        <h3>Leyendo tus páginas…</h3>
+        <p class="muted small">Resumo lo importante y busco las expresiones que no son básicas.</p>
+      </div>
+      <div id="scanResult" class="stack" hidden></div>
+    </section>
+
+    <section class="view" id="v-biblioteca">
+      <div class="stack" id="libList">
+        <h1>Biblioteca</h1>
+        <div id="covers" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px"></div>
+      </div>
+      <div class="stack" id="bookView" hidden></div>
+    </section>
+
+    <section class="view" id="v-tarjetas">
+      <div class="stack">
+        <h1>Tarjetas</h1>
+        <div class="seg" role="tablist">
+          <button data-mode="all" class="on">Todas</button>
+          <button data-mode="learn">Aprender</button>
+          <button data-mode="fav">Favoritas</button>
+          <button data-mode="exam">Examen</button>
+        </div>
+        <label class="f">Libro<select id="deckBook"></select></label>
+        <div id="deck"></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-perfil">
+      <div class="stack">
+        <h1>Perfil</h1>
+        <div class="card stack">
+          <div class="row"><div style="width:52px;height:52px;border-radius:18px;background:var(--coral);color:#fff;display:grid;place-items:center;font:800 22px Manrope" id="avatar">C</div><div><h3 id="pName">Lector</h3><span class="small muted" id="pSub">Cuenta conectada</span></div></div>
+        </div>
+        <div class="card stack">
+          <label class="f">Tu idioma<select id="nativeLang"><option value="es">Español</option><option value="en">English</option><option value="da">Dansk</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label>
+          <label class="f">Idioma que aprendes<select id="targetLang"><option value="en">Inglés</option><option value="es">Español</option><option value="da">Danés</option><option value="fr">Francés</option><option value="de">Alemán</option><option value="it">Italiano</option><option value="pt">Portugués</option></select></label>
+          <label class="f">Tu nivel<select id="level"><option value="basic">Básico: explícame también lo sencillo</option><option value="mid">Intermedio: me defiendo, enséñame lo complejo</option><option value="adv">Avanzado: solo expresiones raras y matices</option></select></label>
+          <label class="f">Tarjetas por examen<select id="examSize"><option>5</option><option>8</option><option>10</option></select></label>
+        </div>
+        <details class="card"><summary>Instalar como app en el móvil</summary><p class="muted small">iPhone: abre la web en Safari → botón Compartir → "Añadir a pantalla de inicio". Android: menú de Chrome → "Instalar app". Se abre a pantalla completa, como una app.</p></details>
+        <div class="card stack"><h3>Copia de seguridad</h3><p class="small muted">Copia todos tus libros, resúmenes y tarjetas como texto.</p><button class="btn ghost" id="exportBtn">Copiar mis datos</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabs" aria-label="Secciones"><div class="in">
+  <a href="#hoy" data-tab="hoy"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Hoy</a>
+  <a href="#biblioteca" data-tab="biblioteca"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h5v15H4zM10 5h4v15h-4zM15.5 6l4-1 3 14-4 1z"/></svg></span>Biblioteca</a>
+  <a href="#escanear" data-tab="escanear" class="scan"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span style="color:var(--mute)">Escanear</span></a>
+  <a href="#tarjetas" data-tab="tarjetas"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="14" rx="3"/><path d="M7 3h11a3 3 0 0 1 3 3v11"/></svg></span>Tarjetas</a>
+  <a href="#perfil" data-tab="perfil"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></span>Perfil</a>
+</div></nav>
+<div class="toast" id="toast"></div>
+
+<script src="seed.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const DAY=864e5, today=()=>new Date().toISOString().slice(0,10);
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+const ICON={star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+ starO:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+ spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>'};
+
+/* ---------- estado ---------- */
+const S={books:[],profile:{nativeLang:'es',targetLang:'en',level:'mid',examSize:5,days:[]},deckMode:'all',deckBook:'all',files:[],exam:null};
+let db=null, me=null, tts=null, sample=null;
+const LS='snapread.v1';
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify({books:S.books,profile:S.profile}))}catch(e){}};
+const loadLocal=()=>{try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){S.books=d.books||[];Object.assign(S.profile,d.profile||{})}}catch(e){}};
+const seedBook=()=>{const b=JSON.parse(JSON.stringify(window.SEED_BOOK));b.cards=b.cards.map(([ch,e,m,ex])=>({id:uid(),ch,exp:e,mean:m,ex,fav:false,lvl:0,due:0}));return b};
+
+/* cola de escrituras: una por documento, solo si cambió */
+const pending=new Map(), writing=new Set(), lastJSON=new Map();
+function persist(kind,id){saveLocal();if(!db||!me)return;const key=kind+':'+id;clearTimeout(pending.get(key));pending.set(key,setTimeout(()=>flush(kind,id),700))}
+async function flush(kind,id){const key=kind+':'+id;if(writing.has(key)){persist(kind,id);return}
+ const body=kind==='profile'?{...S.profile}:S.books.find(b=>b.id===id);
+ const ref=db.collection('data/users/'+me).doc(kind==='profile'?'profile':'book-'+id);
+ if(!body){writing.add(key);try{await ref.delete()}catch(e){}writing.delete(key);return}
+ const j=JSON.stringify(body);if(lastJSON.get(key)===j)return;
+ writing.add(key);try{await ref.set(JSON.parse(j));lastJSON.set(key,j)}catch(e){if(e&&e.code==='quota_exceeded')toast('Espacio lleno: borra algún libro')}writing.delete(key)}
+
+async function connect(){
+ try{
+  const user=await window.claude?.use?.('user');
+  if(user){me=await user.id();try{const p=await user.me();if(p&&p.name){$('#pName').textContent=p.name;$('#avatar').textContent=p.name[0].toUpperCase();$('#hello').textContent='Hola, '+p.name.split(' ')[0]}}catch(e){}}
+  db=me?await window.claude.use('db'):null;
+  sample=await window.claude?.use?.('sample');
+  tts=await window.claude?.use?.('tts');
+ }catch(e){}
+ aiNoteUpdate();
+ if(!db||!me){if(!S.books.length){S.books=[seedBook()];saveLocal()}render();return}
+ const timer=setTimeout(()=>toast('Tus datos tardan en cargar; trabajo con la copia local'),10000);
+ try{
+  const snap=await db.collection('data/users/'+me).get();clearTimeout(timer);
+  const books=[];let prof=null;
+  snap.docs.forEach(d=>{const v=d.data();if(!v)return;if(d.id==='profile')prof=v;else if(d.id.startsWith('book-'))books.push(JSON.parse(JSON.stringify(v)))});
+  if(books.length){S.books=books.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));books.forEach(b=>lastJSON.set('book:'+b.id,JSON.stringify(b)))}
+  else if(!S.books.length){S.books=[seedBook()]}
+  if(!books.length)S.books.forEach(b=>persist('book',b.id));
+  if(prof)Object.assign(S.profile,prof);
+  saveLocal();render();
+ }catch(e){clearTimeout(timer);if(!S.books.length)S.books=[seedBook()];render()}
+}
+
+/* ---------- utilidades de vista ---------- */
+const allCards=()=>S.books.flatMap(b=>b.cards.map(c=>({...c,book:b})));
+const coverHTML=(b,cls='')=>`<button class="cover ${cls}" data-book="${esc(b.id)}" style="background:linear-gradient(160deg,hsl(${b.hue} 80% 56%),hsl(${(b.hue+40)%360} 70% 36%))"><b>${esc(b.title)}</b><i>${esc(b.author||'')}</i></button>`;
+function markDay(){const d=today();if(!S.profile.days.includes(d)){S.profile.days=[...S.profile.days.slice(-60),d];persist('profile','me')}}
+function streak(){let n=0,d=new Date();const set=new Set(S.profile.days);if(!set.has(today()))d=new Date(Date.now()-DAY);while(set.has(d.toISOString().slice(0,10))){n++;d=new Date(d-DAY)}return n}
+const dueCards=()=>allCards().filter(c=>(c.due||0)<=Date.now());
+
+function renderHome(){
+ const cards=allCards();
+ $('#streakN').textContent=streak();
+ $('#sBooks').textContent=S.books.length;$('#sCards').textContent=cards.length;$('#sKnown').textContent=cards.filter(c=>c.lvl>=3).length;
+ const due=dueCards().length;$('#dueTxt').textContent=due?`${due} tarjetas listas para repasar. Unos minutos y listo.`:'Todo repasado. Escanea algo nuevo para seguir.';
+ $('#homeShelf').innerHTML=S.books.map(b=>coverHTML(b)).join('')||'<p class="muted">Aún no hay libros.</p>';
+ const rec=S.books.flatMap(b=>b.chapters.map(ch=>({b,ch}))).sort((x,y)=>(y.ch.at||0)-(x.ch.at||0)).slice(0,4);
+ $('#recent').innerHTML=rec.map(({b,ch})=>`<button data-book="${esc(b.id)}"><span class="chip c">${esc(b.title)}</span><h3 style="margin-top:8px">${esc(ch.title)}</h3><p class="small muted" style="margin:4px 0 0">${esc(ch.keyIdea||'')}</p></button>`).join('')||'<div class="empty muted">Haz tu primera foto en Escanear.</div>';
+}
+
+function renderLibrary(){$('#covers').innerHTML=S.books.map(b=>coverHTML(b,'big')).join('')+`<a href="#escanear" class="cover big" style="background:var(--card);color:var(--mute);box-shadow:inset 0 0 0 2px var(--line);justify-content:center;align-items:center;text-decoration:none"><b style="font-size:30px">+</b><i>Añadir</i></a>`}
+
+function openBook(id){
+ const b=S.books.find(x=>x.id===id);if(!b)return;
+ if(location.hash!=='#biblioteca'){$('#bookView').dataset.keep='1';location.hash='#biblioteca'}$('#libList').hidden=true;const v=$('#bookView');v.hidden=false;
+ v.innerHTML=`<button class="pill" id="backLib">← Biblioteca</button>
+  <div class="row" style="align-items:flex-end">${coverHTML(b,'big')}<div><h1 style="font-size:26px">${esc(b.title)}</h1><p class="muted" style="margin:6px 0 10px">${esc(b.author||'')}</p><span class="chip">${b.chapters.length} capítulos</span> <span class="chip c">${b.cards.length} tarjetas</span></div></div>
+  <div class="row wrap"><button class="btn coral" data-addch="${esc(b.id)}">+ Nuevo capítulo</button><button class="btn ghost" data-study="${esc(b.id)}">Estudiar sus tarjetas</button></div>
+  ${b.chapters.map((ch,i)=>`<details class="card" ${i===b.chapters.length-1?'open':''}><summary>${esc(ch.title)} ${ch.pages?`<span class="small muted">· págs. ${esc(ch.pages)}</span>`:''}</summary>${ch.keyIdea?`<p class="key" style="margin-top:12px">${esc(ch.keyIdea)}</p>`:''}<ul class="sum">${(ch.summary||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></details>`).join('')}
+  <div class="card stack"><h3>Mis notas</h3><textarea id="notes" rows="5" style="width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);font-size:16px" placeholder="Lo que quieres recordar de este libro…">${esc(b.notes||'')}</textarea></div>
+  <button class="btn ghost" data-delbook="${esc(b.id)}" style="color:var(--coral)">Eliminar libro</button>`;
+ $('#notes').addEventListener('input',e=>{b.notes=e.target.value;b.updatedAt=Date.now();persist('book',b.id)});
+ scrollTo(0,0);
+}
+
+/* ---------- tarjetas ---------- */
+function cardHTML(c){return `<article class="flash" data-card="${esc(c.id)}">
+ <div class="acts">${tts?`<button class="ib" data-speak="${esc(c.id)}" aria-label="Escuchar">${ICON.spk}</button>`:''}<button class="ib ${c.fav?'on':''}" data-fav="${esc(c.id)}" aria-label="Favorita">${c.fav?ICON.star:ICON.starO}</button></div>
+ <div class="exp">${esc(c.exp)}</div><div class="mean">${esc(c.mean)}</div>
+ <ul class="ex">${(c.ex||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <p class="small muted" style="margin:12px 0 0">${esc(c.book.title)}</p></article>`}
+function deckCards(){let cs=allCards();if(S.deckBook!=='all')cs=cs.filter(c=>c.book.id===S.deckBook);return cs}
+function findCard(id){for(const b of S.books){const c=b.cards.find(x=>x.id===id);if(c)return{b,c}}return{}}
+function renderDeck(){
+ $$('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.mode===S.deckMode));
+ $('#deckBook').innerHTML=`<option value="all">Todos los libros</option>`+S.books.map(b=>`<option value="${esc(b.id)}" ${S.deckBook===b.id?'selected':''}>${esc(b.title)}</option>`).join('');
+ const d=$('#deck');let cs=deckCards();
+ if(S.deckMode==='fav')cs=cs.filter(c=>c.fav);
+ if(S.deckMode==='all'||S.deckMode==='fav'){d.innerHTML=cs.length?`<div class="stack">${cs.map(cardHTML).join('')}</div>`:`<div class="empty muted">${S.deckMode==='fav'?'Marca con la estrella las expresiones que quieras tener a mano.':'Sin tarjetas todavía.'}</div>`;return}
+ if(S.deckMode==='learn'){const due=cs.filter(c=>(c.due||0)<=Date.now()).sort((a,b)=>(a.lvl||0)-(b.lvl||0));
+  if(!due.length){d.innerHTML='<div class="empty"><h2>Al día</h2><p class="muted">No hay tarjetas pendientes. Vuelve mañana o haz un examen.</p></div>';return}
+  const c=due[0],known=cs.filter(x=>x.lvl>=3).length;
+  d.innerHTML=`<div class="stack"><div class="meter"><i style="width:${cs.length?Math.round(known/cs.length*100):0}%"></i></div><p class="small muted">${due.length} pendientes · ${known} de ${cs.length} dominadas</p>${cardHTML(c)}<div class="row"><button class="btn ghost" style="flex:1" data-grade="0" data-id="${esc(c.id)}">Repasar otra vez</button><button class="btn coral" style="flex:1" data-grade="1" data-id="${esc(c.id)}">Ya la tengo</button></div></div>`;return}
+ if(S.deckMode==='exam')renderExam();
+}
+function grade(id,ok){const{b,c}=findCard(id);if(!c)return;const steps=[1,2,4,8,16,30];
+ if(ok){c.lvl=Math.min((c.lvl||0)+1,6);c.due=Date.now()+steps[c.lvl-1]*DAY}else{c.lvl=0;c.due=Date.now()+60e3}
+ b.updatedAt=Date.now();persist('book',b.id);markDay();renderDeck();renderHome()}
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function startExam(){const pool=deckCards();const n=Math.min(+S.profile.examSize||5,pool.length);
+ const pick=shuffle(pool.sort((a,b)=>(a.lvl||0)-(b.lvl||0)).slice(0,Math.max(n*2,n))).slice(0,n);
+ S.exam={qs:pick.map(c=>{const wrong=shuffle(pool.filter(x=>x.id!==c.id)).slice(0,2).map(x=>x.mean);return{c,opts:shuffle([c.mean,...wrong]),ans:null}}),i:0,score:0}}
+function hl(sentence,exp){const re=w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const words=exp.replace(/^to /i,'').replace(/[….,!?"]+/g,' ').trim().split(/\s+/).filter(w=>!/^(someone|something|one's)$/i.test(w));
+ for(let n=Math.min(3,words.length);n>0;n--){const m=sentence.match(new RegExp('\\b'+words.slice(0,n).map(w=>re(w.replace(/'s$/,''))).join('\\W+')+'\\w*','i'));
+  if(m)return esc(sentence.slice(0,m.index))+'<mark>'+esc(m[0])+'</mark>'+esc(sentence.slice(m.index+m[0].length))}
+ return esc(sentence)}
+function renderExam(){const d=$('#deck');if(deckCards().length<3){d.innerHTML='<div class="empty muted">Necesitas al menos 3 tarjetas para un examen.</div>';return}
+ if(!S.exam)startExam();const E=S.exam;
+ if(E.i>=E.qs.length){d.innerHTML=`<div class="card empty"><h1>${E.score} / ${E.qs.length}</h1><p class="muted">${E.score===E.qs.length?'Perfecto. Estas ya son tuyas.':'Las que fallaste vuelven antes a tu repaso.'}</p><button class="btn coral" id="examAgain">Otro examen</button></div>`;return}
+ const q=E.qs[E.i],sent=(q.c.ex||[])[0]||q.c.exp;
+ d.innerHTML=`<div class="stack"><div class="meter"><i style="width:${E.i/E.qs.length*100}%"></i></div><p class="small muted">Pregunta ${E.i+1} de ${E.qs.length} · lee la frase y deduce</p>
+ <div class="flash"><p class="small muted" style="margin:0 0 6px">¿Qué significa aquí <b>${esc(q.c.exp)}</b>?</p><div style="font:600 20px/1.4 Manrope,sans-serif">“${hl(sent,q.c.exp)}”</div></div>
+ <div>${q.opts.map((o,k)=>`<button class="opt ${q.ans!==null?(o===q.c.mean?'ok':(k===q.ans?'ko':'')):''}" data-opt="${k}" ${q.ans!==null?'disabled':''}>${esc(o)}</button>`).join('')}</div>
+ ${q.ans!==null?`<button class="btn block" id="examNext">${E.i+1<E.qs.length?'Siguiente':'Ver resultado'}</button>`:''}</div>`}
+
+/* ---------- escanear ---------- */
+function aiNoteUpdate(){$('#aiNote').textContent=sample?'':'La lectura con IA se activa al abrir SnapRead desde tu cuenta. Mientras tanto puedes explorar el libro de ejemplo.'}
+function renderScanForm(pre){const sel=$('#bookSel');sel.innerHTML=`<option value="new">+ Libro o texto nuevo</option>`+S.books.map(b=>`<option value="${esc(b.id)}">${esc(b.title)}</option>`).join('');if(pre)sel.value=pre;$('#newBook').hidden=sel.value!=='new';
+ $('#thumbs').innerHTML=S.files.map(f=>`<img src="${f.url}" alt="">`).join('');$('#goScan').disabled=!S.files.length||!sample}
+async function shrink(file){const img=await createImageBitmap(file).catch(()=>null);if(!img)return file;const k=Math.min(1,1800/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*k|0;c.height=img.height*k|0;c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.82))}
+const LANG={en:'inglés',es:'español',da:'danés',fr:'francés',de:'alemán',it:'italiano',pt:'portugués'};
+const LEVEL={basic:'básico: incluye también expresiones sencillas',mid:'intermedio (lo entiende al 50%): salta lo básico y prioriza phrasal verbs, expresiones idiomáticas, colocaciones y estructuras gramaticales complejas',adv:'avanzado: solo expresiones raras, registro formal y matices'};
+async function runScan(){
+ const sel=$('#bookSel').value,P=S.profile;let book=S.books.find(b=>b.id===sel);
+ $('#scanForm').hidden=true;$('#scanBusy').hidden=false;$('#scanResult').hidden=true;
+ try{
+  const lim=await sample.limits?.().catch(()=>null);const maxImg=lim&&typeof lim.images==='number'?lim.images:8;
+  const blobs=[];for(const f of S.files.slice(0,maxImg))blobs.push(await shrink(f.file));
+  const prompt=`Eres el motor de SnapRead, una app que resume lecturas y enseña idiomas.
+Te paso ${blobs.length} foto(s) de páginas${book?` del libro "${book.title}"`:''}${$('#chTitle').value?` (sección: ${$('#chTitle').value})`:''}, en orden.
+El usuario habla ${LANG[P.nativeLang]||'español'} y aprende ${LANG[P.targetLang]||'inglés'}, nivel ${LEVEL[P.level]}.
+1) Resume en ${LANG[P.nativeLang]||'español'} lo MÁS importante, con tus palabras (no traduzcas el texto entero): 4-7 puntos claros y una idea clave de una frase.
+2) Si el texto está en ${LANG[P.targetLang]||'inglés'}, elige 8-12 expresiones del texto que el usuario probablemente no conozca. Para cada una: la expresión (en infinitivo si es verbo), el significado en ${LANG[P.nativeLang]||'español'} y 2 frases de ejemplo cortas y naturales en ${LANG[P.targetLang]||'inglés'} (una del contexto del texto parafraseado, otra de la vida real o del trabajo). Si el texto no está en ese idioma, devuelve cards vacío.
+Responde SOLO con JSON válido: {"title":"título del libro o texto","author":"autor o vacío","section":"capítulo o sección detectada o vacío","pages":"rango de páginas visible o vacío","summary":["..."],"keyIdea":"...","cards":[{"exp":"...","mean":"...","ex":["...","..."]}]}`;
+  const out=await sample.json(prompt,{images:blobs,modelTier:'default'});
+  if(!out||!Array.isArray(out.summary))throw{message:'respuesta vacía'};
+  if(!book){book={id:uid(),title:($('#nbTitle').value||out.title||'Texto sin título').slice(0,90),author:($('#nbAuthor').value||out.author||'').slice(0,90),lang:P.targetLang,hue:Math.random()*360|0,createdAt:Date.now(),notes:'',chapters:[],cards:[]};S.books.unshift(book)}
+  const ch={id:uid(),title:($('#chTitle').value||out.section||('Lectura '+(book.chapters.length+1))).slice(0,120),pages:String(out.pages||'').slice(0,20),keyIdea:String(out.keyIdea||'').slice(0,300),summary:out.summary.slice(0,10).map(s=>String(s).slice(0,500)),at:Date.now()};
+  book.chapters.push(ch);
+  const have=new Set(book.cards.map(c=>c.exp.toLowerCase()));
+  const newCards=(out.cards||[]).filter(c=>c&&c.exp&&!have.has(String(c.exp).toLowerCase())).slice(0,15).map(c=>({id:uid(),ch:ch.id,exp:String(c.exp).slice(0,80),mean:String(c.mean||'').slice(0,200),ex:(c.ex||[]).slice(0,3).map(x=>String(x).slice(0,200)),fav:false,lvl:0,due:0}));
+  book.cards.push(...newCards);book.updatedAt=Date.now();persist('book',book.id);markDay();
+  S.files=[];$('#chTitle').value='';$('#nbTitle').value='';$('#nbAuthor').value='';
+  const r=$('#scanResult');r.hidden=false;
+  r.innerHTML=`<span class="chip c">${esc(book.title)}</span><h1>${esc(ch.title)}</h1>${ch.keyIdea?`<p class="key">${esc(ch.keyIdea)}</p>`:''}<div class="card"><h3>Resumen</h3><ul class="sum">${ch.summary.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
+  <h2>${newCards.length} tarjetas nuevas</h2>${newCards.map(c=>cardHTML({...c,book})).join('')}
+  <div class="row"><button class="btn ghost" style="flex:1" id="scanMore">Escanear más</button><button class="btn coral" style="flex:1" data-study="${esc(book.id)}">Repasarlas</button></div>`;
+  renderHome();renderLibrary();
+ }catch(e){$('#scanForm').hidden=false;toast(e&&e.code==='rate_limited'?'Demasiadas lecturas seguidas; espera un minuto':'No he podido leer las fotos. Prueba con más luz o menos páginas.')}
+ $('#scanBusy').hidden=true;
+}
+
+/* ---------- navegación ---------- */
+const TABS=['hoy','escanear','biblioteca','tarjetas','perfil'];
+function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:'hoy';
+ $$('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+t));$$('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.tab===t));
+ if(t==='biblioteca'){if($('#bookView').dataset.keep)delete $('#bookView').dataset.keep;else{$('#bookView').hidden=true;$('#libList').hidden=false}}
+ if(t==='tarjetas')renderDeck();if(t==='escanear'){if(!$('#scanResult').hidden&&!S.files.length){}else renderScanForm()}}
+function render(){renderHome();renderLibrary();renderDeck();renderScanForm();
+ const P=S.profile;$('#nativeLang').value=P.nativeLang;$('#targetLang').value=P.targetLang;$('#level').value=P.level;$('#examSize').value=String(P.examSize)}
+
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button,a');if(!t)return;
+ if(t.dataset.book){e.preventDefault();openBook(t.dataset.book);return}
+ if(t.id==='backLib'){$('#bookView').hidden=true;$('#libList').hidden=false;return}
+ if(t.dataset.go){S.deckMode=t.dataset.mode||'all';location.hash='#'+t.dataset.go;renderDeck();return}
+ if(t.dataset.study){S.deckBook=t.dataset.study;S.deckMode='learn';S.exam=null;location.hash='#tarjetas';renderDeck();return}
+ if(t.dataset.addch){location.hash='#escanear';$('#scanResult').hidden=true;$('#scanForm').hidden=false;renderScanForm(t.dataset.addch);return}
+ if(t.dataset.delbook){const b=S.books.find(x=>x.id===t.dataset.delbook);if(!b)return;if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Toca otra vez para eliminar';return}
+  S.books=S.books.filter(x=>x!==b);persist('book',b.id);$('#bookView').hidden=true;$('#libList').hidden=false;render();toast('Libro eliminado');return}
+ if(t.dataset.fav){const{b,c}=findCard(t.dataset.fav);if(!c)return;c.fav=!c.fav;b.updatedAt=Date.now();persist('book',b.id);t.classList.toggle('on',c.fav);t.innerHTML=c.fav?ICON.star:ICON.starO;toast(c.fav?'Guardada en favoritas':'Quitada de favoritas');if(S.deckMode==='fav')renderDeck();return}
+ if(t.dataset.speak&&tts){const{c}=findCard(t.dataset.speak);if(!c)return;tts.speak([{text:c.exp,language:S.profile.targetLang},...(c.ex||[]).map(x=>({text:x,language:S.profile.targetLang}))]).catch(()=>{});return}
+ if(t.dataset.grade){grade(t.dataset.id,t.dataset.grade==='1');return}
+ if(t.parentElement?.classList.contains('seg')){S.deckMode=t.dataset.mode;if(S.deckMode==='exam')S.exam=null;renderDeck();return}
+ if(t.dataset.opt!==undefined&&S.exam){const q=S.exam.qs[S.exam.i];if(q.ans!==null)return;q.ans=+t.dataset.opt;const ok=q.opts[q.ans]===q.c.mean;if(ok)S.exam.score++;
+  const{b,c}=findCard(q.c.id);if(c){if(!ok){c.lvl=0;c.due=Date.now()}b.updatedAt=Date.now();persist('book',b.id)}markDay();renderExam();return}
+ if(t.id==='examNext'){S.exam.i++;renderExam();return}
+ if(t.id==='examAgain'){S.exam=null;renderExam();return}
+ if(t.id==='goScan'){runScan();return}
+ if(t.id==='scanMore'){$('#scanResult').hidden=true;$('#scanForm').hidden=false;renderScanForm();return}
+ if(t.id==='gLogin'){$('#login').hidden=true;try{localStorage.setItem(LS+'.in','1')}catch(e){}return}
+ if(t.id==='exportBtn'){try{await navigator.clipboard.writeText(JSON.stringify({books:S.books},null,1));toast('Copiado')}catch(err){toast('No se pudo copiar')}return}
+ if(t.id==='streakPill'){toast(`Racha de ${streak()} días. ¡Sigue así!`);return}
+});
+$('#pics').addEventListener('change',e=>{for(const f of e.target.files)S.files.push({file:f,url:URL.createObjectURL(f)});e.target.value='';renderScanForm($('#bookSel').value)});
+$('#bookSel').addEventListener('change',e=>{$('#newBook').hidden=e.target.value!=='new'});
+$('#deckBook').addEventListener('change',e=>{S.deckBook=e.target.value;S.exam=null;renderDeck()});
+['nativeLang','targetLang','level','examSize'].forEach(k=>$('#'+k).addEventListener('change',e=>{S.profile[k]=k==='examSize'?+e.target.value:e.target.value;persist('profile','me');toast('Guardado')}));
+addEventListener('hashchange',route);
+
+loadLocal();let logged=false;try{logged=localStorage.getItem(LS+'.in')==='1'}catch(e){}
+$('#login').hidden=logged;
+render();route();
+setTimeout(connect,0);
+}
+</script>
+</body>
+</html>
