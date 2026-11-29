@@ -15,7 +15,7 @@ Reglas de producto (Carlos): resumen primero; tarjetas = expresión + significad
 6. Examen con más tipos: completar el hueco, emparejar, elegir la frase correcta — HECHO
 7. Estadísticas: progreso semanal (barras), calendario de racha, palabras aprendidas por libro — HECHO
 8. Escaneo: reordenar/quitar fotos, rotar, contador de tiempo ahorrado — HECHO
-9. Lectura express: resumen en 1 min / 5 min y escuchar el resumen (tts)
+9. Lectura express: resumen en 1 min / 5 min y escuchar el resumen (tts) — HECHO
 10. Textos sueltos y artículos (no solo libros): colecciones y etiquetas
 11. Modo oscuro pulido, micro-animaciones, estados vacíos ilustrados
 12. Gamificación: XP, niveles, logros
