@@ -47,6 +47,12 @@ nav.tabs a.scan span.ic{background:var(--coral);width:52px;height:52px;border-ra
 nav.tabs svg{width:24px;height:24px}
 .card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:18px}
 .stack>*+*{margin-top:14px}
+.chat{display:flex;flex-direction:column;gap:10px}.msg{max-width:86%;padding:10px 14px;border-radius:18px;line-height:1.45;font-size:15.5px}
+.msg p{margin:0}.msg p+p{margin-top:8px}.msg.u{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:6px}
+.msg.a{align-self:flex-start;background:var(--card);box-shadow:var(--shadow);border-bottom-left-radius:6px}.msgact{display:flex;gap:6px;margin-top:8px}.msgact .chipb{padding:4px 10px;font-size:12px}
+.chat .chipb{white-space:normal;text-align:left;max-width:100%}
+.askbar{display:flex;gap:8px;padding-top:8px}.askbar input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card);font:inherit;font-size:16px;color:var(--ink)}.askbar .btn{min-width:52px}
+
 .g3{display:grid!important;grid-template-columns:1fr 1.2fr 1fr;gap:8px}.g3 .btn{flex-direction:column;gap:0;padding:8px 6px;line-height:1.15}.g3 small{font-size:11.5px;font-weight:600;opacity:.75}
 .btn.teal{background:var(--teal);color:#fff}
 .ring{width:58px;height:58px;flex:none;margin:-4px -4px 0 0}.ring circle:last-of-type{transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
@@ -247,6 +253,7 @@ details summary{cursor:pointer;font-weight:700}
 <div class="onb" id="onb" hidden></div>
 <div class="srch" id="stats" hidden></div>
 <div class="reader" id="reader" hidden></div>
+<div class="srch" id="ask" hidden></div>
 <div class="srch" id="srch" hidden><div class="srow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Busca en libros, resúmenes, tarjetas y notas" autocomplete="off" enterkeyhint="search"><button class="pill" id="srchClose">Cerrar</button></div><div id="sres" class="sres"></div></div>
 
 <div class="app">
@@ -473,7 +480,7 @@ function openBook(id){
  if(location.hash!=='#biblioteca'){$('#bookView').dataset.keep='1';location.hash='#biblioteca'}$('#libList').hidden=true;const v=$('#bookView');v.hidden=false;
  v.innerHTML=`<button class="pill" id="backLib">← Biblioteca</button>
   <div class="row" style="align-items:flex-end">${coverHTML(b,'big')}<div><h1 style="font-size:26px">${esc(b.title)}</h1><p class="muted" style="margin:6px 0 10px">${esc(b.author||'')}</p><span class="chip">${b.chapters.length} capítulos</span> <span class="chip c">${b.cards.length} tarjetas</span></div></div>
-  <div class="row wrap"><button class="btn coral" data-addch="${esc(b.id)}">+ Nuevo capítulo</button><button class="btn ghost" data-study="${esc(b.id)}">Estudiar sus tarjetas</button></div>
+  <div class="row wrap"><button class="btn coral" data-addch="${esc(b.id)}">+ Nuevo capítulo</button><button class="btn ghost" data-study="${esc(b.id)}">Estudiar sus tarjetas</button><button class="btn teal" data-ask="${esc(b.id)}">💬 Pregúntale</button></div>
   ${b.chapters.map((ch,i)=>`<details class="card" data-ch="${esc(ch.id)}" ${i===b.chapters.length-1?'open':''}><summary>${esc(ch.title)} ${ch.pages?`<span class="small muted">· págs. ${esc(ch.pages)}</span>`:''}</summary><div class="xp"><button class="hot" data-rd="${esc(b.id)}|${esc(ch.id)}|1">⚡ 1 min</button><button data-rd="${esc(b.id)}|${esc(ch.id)}|5">📖 5 min</button>${canSpeak()?`<button data-saych="${esc(b.id)}|${esc(ch.id)}">🔊 Escuchar</button>`:''}</div>${ch.keyIdea?`<p class="key" style="margin-top:12px">${esc(ch.keyIdea)}</p>`:''}<ul class="sum fv">${(ch.summary||[]).map((s,j)=>{const on=(ch.favs||[]).includes(j);return `<li><span>${esc(s)}</span><button class="hb ${on?'on':''}" data-qfav="${esc(b.id)}|${esc(ch.id)}|${j}" aria-label="Frase favorita">${on?ICON.heart:ICON.heartO}</button></li>`}).join('')}</ul><label class="small muted" style="display:block;margin:14px 0 6px">Nota del capítulo</label><textarea class="ta" rows="2" data-chnote="${esc(b.id)}|${esc(ch.id)}" placeholder="Qué te llevas de este capítulo…">${esc(ch.note||'')}</textarea></details>`).join('')}
   <div class="card"><h3 style="margin:0 0 8px">Colecciones</h3><div class="tags">${(b.tags||[]).map(t=>`<button class="chipb on" data-rmtag="${esc(t)}">#${esc(t)} ✕</button>`).join('')}<input id="tagIn" class="tagin" placeholder="+ añadir (ej.: crianza, trabajo)" maxlength="24" enterkeyhint="done"></div>
    <div class="chips" style="margin-top:8px">${['book','article','text'].map(k=>`<button class="chipb ${(b.kind||'book')===k?'on':''}" data-setkind="${k}">${{book:'📚 Libro',article:'📰 Artículo',text:'📝 Texto'}[k]}</button>`).join('')}</div></div>
@@ -588,6 +595,36 @@ function readerClick(t){
  if(t.dataset.saych){const[bid,cid]=t.dataset.saych.split('|');const{ch}=chapterById(bid,cid);if(!ch)return true;if(speaking){stopSay();return true}const L=S.profile.nativeLang;say([ch.keyIdea&&{text:ch.keyIdea,language:L},...(ch.summary||[]).map(x=>({text:x,language:L}))].filter(Boolean));return true}
  if(t.dataset.closereader){stopSay();clearInterval(S.rdT);$('#reader').hidden=true;if(t.dataset.closereader==='done'){markDay('xr');toast('Lectura exprés hecha 🔥');confetti(40);renderHome()}return true}
  if(t.id==='expressBtn'||t.id==='expressBtn5'){const rec=S.books.flatMap(b=>b.chapters.map(ch=>({b,ch}))).sort((x,y)=>(y.ch.at||0)-(x.ch.at||0));const pick=rec[Math.floor(Math.random()*Math.min(rec.length,6))];if(pick)openReader(pick.b.id,pick.ch.id,t.dataset.m||'1');else toast('Escanea algo primero');return true}
+ return false}
+
+/* ---------- pregúntale al libro ---------- */
+const ASKQ=['¿Cuál es la idea más importante?','Dame 3 acciones prácticas para aplicarlo hoy','Explícamelo como si tuviera 10 años','¿Qué expresiones en inglés debería repasar primero?'];
+function bookContext(b){return `LIBRO: ${b.title}${b.author?' — '+b.author:''}\n`+b.chapters.map(ch=>`\n## ${ch.title}${ch.pages?' (págs. '+ch.pages+')':''}\nIdea clave: ${ch.keyIdea||''}\n${(ch.summary||[]).map(x=>'- '+x).join('\n')}${ch.note?'\nNota del lector: '+ch.note:''}`).join('\n')+(b.notes?`\n\nNOTAS DEL LECTOR:\n${b.notes}`:'')+`\n\nEXPRESIONES:\n`+b.cards.slice(0,80).map(c=>`${c.exp} = ${c.mean}`).join('\n')}
+function fmt(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split(/\n{2,}/).map(p=>`<p>${p.replace(/\n/g,'<br>')}</p>`).join('')}
+function openAsk(bid){const b=S.books.find(x=>x.id===bid);if(!b)return;S.askId=bid;b.chat=b.chat||[];renderAsk();$('#ask').hidden=false;setTimeout(()=>$('#askIn')?.focus(),80)}
+function renderAsk(busy){const b=S.books.find(x=>x.id===S.askId);if(!b)return;const msgs=b.chat||[];
+ $('#ask').innerHTML=`<div class="srow" style="padding:8px 6px 8px 14px"><b style="flex:1;color:var(--ink);font:800 17px Manrope,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">💬 ${esc(b.title)}</b>${msgs.length?'<button class="pill" data-askclear="1">Borrar</button>':''}<button class="pill" data-closeask="1">Cerrar</button></div>
+ <div class="sres chat" id="askLog">${msgs.length?'':`<div class="empty2" style="margin-top:10px"><h2>Pregúntale al libro</h2><p>Respondo solo con lo que has leído y tus notas. Prueba con:</p></div>`}
+ ${msgs.map((m,i)=>`<div class="msg ${m.r}">${m.r==='u'?esc(m.t):fmt(m.t)}${m.r==='a'?`<div class="msgact"><button class="chipb" data-asknote="${i}">📝 A mis notas</button>${canSpeak()?`<button class="chipb" data-asksay="${i}">🔊</button>`:''}</div>`:''}</div>`).join('')}
+ ${busy?'<div class="msg a"><div class="loader"><i></i><i></i><i></i></div></div>':''}
+ <div class="chips" style="flex-wrap:wrap;margin-top:8px">${(msgs.length?(b.follow||[]):ASKQ).map(q=>`<button class="chipb" data-askq="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>
+ <form class="askbar" id="askForm"><input id="askIn" placeholder="${sample?'Pregunta lo que quieras…':'Disponible en la versión con IA'}" autocomplete="off" ${sample&&!busy?'':'disabled'} enterkeyhint="send"><button class="btn coral" ${sample&&!busy?'':'disabled'}>➤</button></form>`;
+ const log=$('#askLog');log.scrollTop=log.scrollHeight}
+async function ask(q){const b=S.books.find(x=>x.id===S.askId);if(!b||!q.trim())return;if(!sample){toast('La IA funciona en la versión de Claude');return}
+ b.chat=[...(b.chat||[]),{r:'u',t:q.trim().slice(0,500)}].slice(-30);renderAsk(true);
+ const L=LANG[S.profile.nativeLang]||'español';
+ const hist=b.chat.slice(-8,-1).map(m=>(m.r==='u'?'Usuario: ':'Tú: ')+m.t).join('\n');
+ const prompt=`Eres el asistente de lectura de SnapRead. Responde en ${L}, claro y breve (máx. 150 palabras), usando SOLO la información del libro que el usuario ha leído (abajo). Si la respuesta no está en lo leído, dilo con honestidad y sugiere qué capítulo escanear. Si te preguntan por expresiones en ${LANG[S.profile.targetLang]||'inglés'}, pon la expresión, su significado y un ejemplo.\n\n${bookContext(b)}\n\n${hist?'CONVERSACIÓN PREVIA:\n'+hist+'\n\n':''}PREGUNTA: ${q}\n\nResponde SOLO con JSON: {"answer":"tu respuesta (puedes usar **negrita** y saltos de línea)","follow":["3 preguntas cortas de seguimiento"]}`;
+ try{const out=await sample.json(prompt,{modelTier:'default'});b.chat.push({r:'a',t:String(out?.answer||'No he podido responder.').slice(0,3000)});b.follow=(out?.follow||[]).slice(0,3).map(x=>String(x).slice(0,90));markDay('r')}
+ catch(e){b.chat.push({r:'a',t:'Ups, no he podido responder ahora. Prueba otra vez en un momento.'})}
+ b.updatedAt=Date.now();persist('book',b.id);renderAsk()}
+function askClick(t){
+ if(t.dataset.ask){openAsk(t.dataset.ask);return true}
+ if(t.dataset.closeask){$('#ask').hidden=true;stopSay();return true}
+ if(t.dataset.askq){ask(t.dataset.askq);return true}
+ if(t.dataset.askclear){const b=S.books.find(x=>x.id===S.askId);if(b){b.chat=[];b.follow=[];persist('book',b.id);renderAsk()}return true}
+ if(t.dataset.asknote!==undefined){const b=S.books.find(x=>x.id===S.askId),m=b?.chat?.[+t.dataset.asknote];if(!m)return true;b.notes=(b.notes?b.notes+'\n\n':'')+m.t;b.updatedAt=Date.now();persist('book',b.id);toast('Guardado en tus notas');return true}
+ if(t.dataset.asksay!==undefined){const b=S.books.find(x=>x.id===S.askId),m=b?.chat?.[+t.dataset.asksay];if(m){if(speaking)stopSay();else say([{text:m.t.replace(/\*\*/g,''),language:S.profile.nativeLang}])}return true}
  return false}
 
 /* ---------- búsqueda ---------- */
@@ -793,6 +830,7 @@ document.addEventListener('click',async e=>{
  if(onbClick(t))return;
  if(searchClick(t))return;
  if(readerClick(t))return;
+ if(askClick(t))return;
  if(t.dataset.book){e.preventDefault();openBook(t.dataset.book);return}
  if(t.id==='backLib'){$('#bookView').hidden=true;$('#libList').hidden=false;return}
  if(t.dataset.go){S.deckMode=t.dataset.mode||'all';location.hash='#'+t.dataset.go;renderDeck();return}
@@ -841,8 +879,9 @@ document.addEventListener('input',e=>{const el=e.target;
 document.addEventListener('change',async e=>{if(e.target.id!=='cvFile')return;const f=e.target.files[0];const b=S.books.find(x=>x.id===S.openId);if(!f||!b)return;toast('Preparando portada…');const u=await coverFromFile(f);if(!u){toast('No pude leer la foto');return}b.coverImg=u;refreshCover(b);toast('Portada lista')});
 document.addEventListener('keydown',e=>{if(e.target.id==='tagIn'&&(e.key==='Enter'||e.key===',')){e.preventDefault();const v=e.target.value.trim().replace(/^#/,'').toLowerCase().replace(/\s+/g,'-').slice(0,24);const b=S.books.find(x=>x.id===S.openId);if(!v||!b)return;b.tags=[...new Set([...(b.tags||[]),v])];b.updatedAt=Date.now();persist('book',b.id);const y=scrollY;openBook(b.id);scrollTo(0,y);renderLibrary();setTimeout(()=>$('#tagIn')?.focus(),30)}});
 document.addEventListener('input',e=>{if(e.target.id==='pasteTxt'){const n=e.target.value.trim().split(/\s+/).filter(Boolean).length;$('#pasteCount').textContent=n?`${n} palabras${n<15?' · pega un poco más':''}`:'';renderScanForm($('#bookSel').value)}});
+document.addEventListener('submit',e=>{if(e.target.id==='askForm'){e.preventDefault();const v=$('#askIn').value;$('#askIn').value='';ask(v)}});
 $('#q').addEventListener('input',e=>runSearch(e.target.value));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#srch').hidden)closeSearch();if(e.key==='Escape'){$('#stats').hidden=true;if(!$('#reader').hidden){stopSay();$('#reader').hidden=true}}if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();openSearch()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#srch').hidden)closeSearch();if(e.key==='Escape'){$('#stats').hidden=true;$('#ask').hidden=true;if(!$('#reader').hidden){stopSay();$('#reader').hidden=true}}if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();openSearch()}});
 $('#deck').addEventListener('change',e=>{if(e.target.id==='mixHide'&&S.mix){S.mix.hide=e.target.checked;renderDeck()}});
 $('#goal').addEventListener('change',e=>{S.profile.goal=+e.target.value;persist('profile','me');renderHome();toast('Meta guardada')});
 $('#theme').addEventListener('change',e=>{S.profile.theme=e.target.value;applyTheme();persist('profile','me');toast('Apariencia cambiada')});
