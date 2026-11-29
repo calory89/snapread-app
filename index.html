@@ -137,6 +137,14 @@ textarea{resize:vertical}
 .thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .thumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px}
 .opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px;font-weight:600;min-height:52px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chipb{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-weight:700;font-size:13.5px;color:var(--mute)}
+.chipb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.qs{font:600 20px/1.4 Manrope,sans-serif}
+.blank{display:inline-block;min-width:70px;border-bottom:3px solid var(--coral);color:var(--coral);text-align:center}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}.match .opt{font-size:14px;padding:10px;min-height:56px}.match .opt.sel{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.fb{border-radius:16px;padding:12px 14px;line-height:1.45}.fb.good{background:var(--teal2)}.fb.bad{background:var(--coral2)}.fb i{display:block;margin-top:6px}
+.empty .big{font-size:46px}
 .opt+.opt{margin-top:10px}.opt.ok{border-color:var(--teal);background:var(--teal2)}.opt.ko{border-color:var(--coral);background:var(--coral2)}
 mark{background:var(--coral2);color:inherit;border-radius:6px;padding:0 4px;font-weight:700}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:600;z-index:9;opacity:0;transition:.25s;pointer-events:none}.toast.on{opacity:1}
@@ -462,22 +470,51 @@ function grade(id,ok,quiet){const{b,c}=findCard(id);if(!c)return;const steps=[1,
  b.updatedAt=Date.now();persist('book',b.id);markDay();if(!quiet)renderDeck();renderHome()}
 
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
-function startExam(){const pool=deckCards();const n=Math.min(+S.profile.examSize||5,pool.length);
- const pick=shuffle(pool.sort((a,b)=>(a.lvl||0)-(b.lvl||0)).slice(0,Math.max(n*2,n))).slice(0,n);
- S.exam={qs:pick.map(c=>{const wrong=shuffle(pool.filter(x=>x.id!==c.id)).slice(0,2).map(x=>x.mean);return{c,opts:shuffle([c.mean,...wrong]),ans:null}}),i:0,score:0}}
+const EXTYPES=[['mix','Mixto'],['mean','Significado'],['gap','Rellenar hueco'],['pick','Elige la frase'],['match','Emparejar']];
+function findExp(sentence,exp){const re=w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const words=exp.replace(/^to /i,'').replace(/[….,!?"]+/g,' ').trim().split(/\s+/).filter(w=>!/^(someone|something|one's)$/i.test(w));
+ for(let n=Math.min(3,words.length);n>0;n--){const m=sentence.match(new RegExp('\\b'+words.slice(0,n).map(w=>re(w.replace(/'s$/,''))).join('\\W+')+'\\w*','i'));if(m)return m}return null}
+function startExam(){const pool=deckCards();const n=Math.min(+S.profile.examSize||5,pool.length);const kind=S.profile.examType||'mix';
+ const pick=shuffle(pool.slice().sort((a,b)=>(a.lvl||0)-(b.lvl||0)).slice(0,n*2)).slice(0,n);
+ const others=c=>shuffle(pool.filter(x=>x.id!==c.id));
+ const qs=[];let mi=0;
+ for(const c of pick){let t=kind==='mix'?['mean','gap','pick','mean','gap'][mi++%5]:kind;
+  const sent=(c.ex||[])[0];
+  if(t==='gap'&&!(sent&&findExp(sent,c.exp)))t='mean';
+  if(t==='pick'&&!(sent&&others(c).filter(x=>x.ex?.[0]).length>=2))t='mean';
+  if(t==='match'){if(pool.length<4)t='mean';else{const grp=[c,...others(c).slice(0,3)];qs.push({t,c,pairs:grp,right:shuffle(grp.map(x=>x.id)),sel:null,done:[],miss:0,ans:null});continue}}
+  if(t==='mean')qs.push({t,c,opts:shuffle([c.mean,...others(c).slice(0,2).map(x=>x.mean)]),correct:c.mean,ans:null});
+  if(t==='gap')qs.push({t,c,opts:shuffle([c.exp,...others(c).slice(0,2).map(x=>x.exp)]),correct:c.exp,ans:null});
+  if(t==='pick')qs.push({t,c,opts:shuffle([sent,...others(c).filter(x=>x.ex?.[0]).slice(0,2).map(x=>x.ex[0])]),correct:sent,ans:null})}
+ if(kind==='match'){qs.splice(Math.max(1,Math.ceil(n/2)))}
+ if(kind==='mix'&&pool.length>=4&&qs.length>=4){const c=qs[qs.length-1].c;qs[qs.length-1]={t:'match',c,pairs:[c,...others(c).slice(0,3)],right:null,sel:null,done:[],miss:0,ans:null};qs[qs.length-1].right=shuffle(qs[qs.length-1].pairs.map(x=>x.id))}
+ S.exam={qs,i:0,score:0}}
 function hl(sentence,exp){const re=w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  const words=exp.replace(/^to /i,'').replace(/[….,!?"]+/g,' ').trim().split(/\s+/).filter(w=>!/^(someone|something|one's)$/i.test(w));
  for(let n=Math.min(3,words.length);n>0;n--){const m=sentence.match(new RegExp('\\b'+words.slice(0,n).map(w=>re(w.replace(/'s$/,''))).join('\\W+')+'\\w*','i'));
   if(m)return esc(sentence.slice(0,m.index))+'<mark>'+esc(m[0])+'</mark>'+esc(sentence.slice(m.index+m[0].length))}
  return esc(sentence)}
 function renderExam(){const d=$('#deck');if(deckCards().length<3){d.innerHTML='<div class="empty muted">Necesitas al menos 3 tarjetas para un examen.</div>';return}
+ const kind=S.profile.examType||'mix';
+ const picker=`<div class="chips">${EXTYPES.map(([k,n])=>`<button class="chipb ${kind===k?'on':''}" data-extype="${k}">${n}</button>`).join('')}</div>`;
  if(!S.exam)startExam();const E=S.exam;
- if(E.i>=E.qs.length){d.innerHTML=`<div class="card empty"><h1>${E.score} / ${E.qs.length}</h1><p class="muted">${E.score===E.qs.length?'Perfecto. Estas ya son tuyas.':'Las que fallaste vuelven antes a tu repaso.'}</p><button class="btn coral" id="examAgain">Otro examen</button></div>`;return}
- const q=E.qs[E.i],sent=(q.c.ex||[])[0]||q.c.exp;
- d.innerHTML=`<div class="stack"><div class="meter"><i style="width:${E.i/E.qs.length*100}%"></i></div><p class="small muted">Pregunta ${E.i+1} de ${E.qs.length} · lee la frase y deduce</p>
- <div class="flash"><p class="small muted" style="margin:0 0 6px">¿Qué significa aquí <b>${esc(q.c.exp)}</b>?</p><div style="font:600 20px/1.4 Manrope,sans-serif">“${hl(sent,q.c.exp)}”</div></div>
- <div>${q.opts.map((o,k)=>`<button class="opt ${q.ans!==null?(o===q.c.mean?'ok':(k===q.ans?'ko':'')):''}" data-opt="${k}" ${q.ans!==null?'disabled':''}>${esc(o)}</button>`).join('')}</div>
- ${q.ans!==null?`<button class="btn block" id="examNext">${E.i+1<E.qs.length?'Siguiente':'Ver resultado'}</button>`:''}</div>`}
+ if(E.i>=E.qs.length){const pct=E.score/E.qs.length;d.innerHTML=`${picker}<div class="card empty"><div class="big">${pct===1?'🏆':pct>=.6?'💪':'📚'}</div><h1>${E.score} / ${E.qs.length}</h1><p class="muted">${pct===1?'Perfecto. Estas ya son tuyas.':'Las que fallaste vuelven antes a tu repaso.'}</p><button class="btn coral" id="examAgain">Otro examen</button></div>`;return}
+ const q=E.qs[E.i],done=q.ans!==null,sent=(q.c.ex||[])[0]||q.c.exp;
+ const LBL={mean:'Lee la frase y deduce',gap:'Rellena el hueco',pick:'Elige la frase',match:'Empareja cada expresión con su significado'};
+ let body='';
+ if(q.t==='mean')body=`<div class="flash"><p class="small muted" style="margin:0 0 6px">¿Qué significa aquí <b>${esc(q.c.exp)}</b>?</p><div class="qs">“${hl(sent,q.c.exp)}”</div></div>`;
+ if(q.t==='gap'){const m=findExp(sent,q.c.exp);body=`<div class="flash"><p class="small muted" style="margin:0 0 6px">Pista: <b>${esc(q.c.mean)}</b></p><div class="qs">“${esc(sent.slice(0,m.index))}<span class="blank">${done?esc(m[0]):'_____'}</span>${esc(sent.slice(m.index+m[0].length))}”</div></div>`}
+ if(q.t==='pick')body=`<div class="flash"><p class="small muted" style="margin:0 0 6px">¿En qué frase aparece una expresión que significa…?</p><div class="qs">${esc(q.c.mean)}</div></div>`;
+ let opts='';
+ if(q.t!=='match')opts=`<div>${q.opts.map((o,k)=>`<button class="opt ${done?(o===q.correct?'ok':(k===q.ans?'ko':'')):''}" data-opt="${k}" ${done?'disabled':''}>${q.t==='pick'?'“'+esc(o)+'”':esc(o)}</button>`).join('')}</div>`;
+ else{const byId=id=>q.pairs.find(x=>x.id===id);
+  opts=`<div class="match"><div>${q.pairs.map(c=>`<button class="opt ${q.done.includes(c.id)?'ok':''} ${q.sel===c.id?'sel':''}" data-ml="${esc(c.id)}" ${q.done.includes(c.id)?'disabled':''}>${esc(c.exp)}</button>`).join('')}</div><div>${q.right.map(id=>`<button class="opt ${q.done.includes(id)?'ok':''} ${q.flash===id?'ko':''}" data-mr="${esc(id)}" ${q.done.includes(id)?'disabled':''}>${esc(byId(id).mean)}</button>`).join('')}</div></div>${q.miss?`<p class="small muted">${q.miss} fallo${q.miss>1?'s':''}</p>`:''}`}
+ const ok=done&&(q.t==='match'?q.miss===0:q.opts[q.ans]===q.correct);
+ const fb=done&&q.t!=='match'?`<div class="fb ${ok?'good':'bad'}"><b>${ok?'¡Bien!':'Casi.'}</b> <b>${esc(q.c.exp)}</b> = ${esc(q.c.mean)}${(q.c.ex||[])[0]?`<br><i>${hl(q.c.ex[0],q.c.exp)}</i>`:''}</div>`:'';
+ d.innerHTML=`${picker}<div class="stack"><div class="meter"><i style="width:${E.i/E.qs.length*100}%"></i></div><p class="small muted">Pregunta ${E.i+1} de ${E.qs.length} · ${LBL[q.t]}</p>${body}${opts}${fb}
+ ${done?`<button class="btn block" id="examNext">${E.i+1<E.qs.length?'Siguiente':'Ver resultado'}</button>`:''}</div>`;
+ if(done)requestAnimationFrame(()=>$('#examNext')?.scrollIntoView({block:'nearest',behavior:'smooth'}))}
+function examGrade(id,ok){const{b,c}=findCard(id);if(c){if(!ok){c.lvl=0;c.due=Date.now()}b.updatedAt=Date.now();persist('book',b.id)}}
 
 /* ---------- escanear ---------- */
 function aiNoteUpdate(){$('#aiNote').textContent=sample?'':'La lectura con IA se activa al abrir SnapRead desde tu cuenta. Mientras tanto puedes explorar el libro de ejemplo.'}
@@ -563,8 +600,13 @@ document.addEventListener('click',async e=>{
   if(t.dataset.cvst){b.cover=t.dataset.cvst;b.coverImg=''}if(t.dataset.cvhue)b.hue=+t.dataset.cvhue;if(t.dataset.cvrm)b.coverImg='';refreshCover(b);return}
  if(t.dataset.remix){S.mix=null;renderDeck();return}
  if(t.parentElement?.classList.contains('seg')){S.deckMode=t.dataset.mode;if(S.deckMode==='exam')S.exam=null;renderDeck();return}
- if(t.dataset.opt!==undefined&&S.exam){const q=S.exam.qs[S.exam.i];if(q.ans!==null)return;q.ans=+t.dataset.opt;const ok=q.opts[q.ans]===q.c.mean;if(ok)S.exam.score++;
-  const{b,c}=findCard(q.c.id);if(c){if(!ok){c.lvl=0;c.due=Date.now()}b.updatedAt=Date.now();persist('book',b.id)}markDay();renderExam();return}
+ if(t.dataset.opt!==undefined&&S.exam){const q=S.exam.qs[S.exam.i];if(q.ans!==null)return;q.ans=+t.dataset.opt;const ok=q.opts[q.ans]===q.correct;if(ok)S.exam.score++;
+  examGrade(q.c.id,ok);if(navigator.vibrate)navigator.vibrate(ok?10:[30,40,30]);markDay();renderExam();return}
+ if(t.dataset.extype){S.profile.examType=t.dataset.extype;persist('profile','me');S.exam=null;renderExam();return}
+ if(t.dataset.ml&&S.exam){const q=S.exam.qs[S.exam.i];q.sel=t.dataset.ml;q.flash=null;renderExam();return}
+ if(t.dataset.mr&&S.exam){const q=S.exam.qs[S.exam.i];if(!q.sel){toast('Toca primero una expresión');return}
+  if(q.sel===t.dataset.mr){q.done.push(q.sel);q.sel=null;q.flash=null}else{q.miss++;examGrade(q.sel,false);q.flash=t.dataset.mr;if(navigator.vibrate)navigator.vibrate([30,40,30])}
+  if(q.done.length===q.pairs.length){q.ans=1;if(!q.miss)S.exam.score++;markDay()}renderExam();return}
  if(t.id==='examNext'){S.exam.i++;renderExam();return}
  if(t.id==='examAgain'){S.exam=null;renderExam();return}
  if(t.id==='goScan'){runScan();return}
