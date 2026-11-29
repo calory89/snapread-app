@@ -17,7 +17,7 @@ Reglas de producto (Carlos): resumen primero; tarjetas = expresión + significad
 8. Escaneo: reordenar/quitar fotos, rotar, contador de tiempo ahorrado — HECHO
 9. Lectura express: resumen en 1 min / 5 min y escuchar el resumen (tts) — HECHO
 10. Textos sueltos y artículos (no solo libros): colecciones y etiquetas — HECHO
-11. Modo oscuro pulido, micro-animaciones, estados vacíos ilustrados
+11. Modo oscuro pulido, micro-animaciones, estados vacíos ilustrados — HECHO
 12. Gamificación: XP, niveles, logros
 13. Repetición espaciada SM-2 y objetivo diario
 14. "Pregúntale al libro": chat sobre lo leído con sample

@@ -47,6 +47,20 @@ nav.tabs a.scan span.ic{background:var(--coral);width:52px;height:52px;border-ra
 nav.tabs svg{width:24px;height:24px}
 .card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:18px}
 .stack>*+*{margin-top:14px}
+.toast{transform:translateX(-50%) translateY(12px)}.toast.on{transform:translateX(-50%) translateY(0)}
+.btn,.pill,.chipb,.opt,.ib,.express button,.sr{transition:transform .12s ease,background .2s,box-shadow .2s}
+.btn:active,.pill:active,.chipb:active,.opt:active,.ib:active,.express button:active,.sr:active{transform:scale(.96)}
+section.view.on .stack>*{animation:in .35s cubic-bezier(.2,.8,.2,1) both}
+section.view.on .stack>*:nth-child(2){animation-delay:.03s}section.view.on .stack>*:nth-child(3){animation-delay:.06s}section.view.on .stack>*:nth-child(4){animation-delay:.09s}section.view.on .stack>*:nth-child(5){animation-delay:.12s}section.view.on .stack>*:nth-child(n+6){animation-delay:.15s}
+.empty2{text-align:center;padding:28px 18px;background:var(--card);border-radius:24px;box-shadow:var(--shadow)}
+.empty2 svg{width:120px;height:120px;display:block;margin:0 auto 6px}.empty2 h2{margin:6px 0}.empty2 p{color:var(--mute);margin:6px auto 16px;max-width:30ch}
+.empty2 .float{animation:float 3s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 1.6s cubic-bezier(.25,.6,.4,1) forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.9}}
+:root[data-theme=dark] .cover.big:not([style*=url]),:root[data-theme=dark] .cvpick .cover{filter:saturate(1.05)}
+@media (prefers-reduced-motion:reduce){section.view.on .stack>*,.empty2 .float,.confetti i{animation:none!important}.btn:active{transform:none}}
+
 .kbadge{position:absolute;top:6px;right:6px;font-size:15px;background:rgb(255 255 255/.85);border-radius:8px;padding:1px 4px}
 .tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tagin{flex:1;min-width:150px;border:1.5px dashed var(--line);border-radius:999px;padding:8px 12px;background:transparent;font:inherit;font-size:15px;color:var(--ink)}
 
@@ -323,6 +337,7 @@ details summary{cursor:pointer;font-weight:700}
           <label class="f">Tu idioma<select id="nativeLang"><option value="es">Español</option><option value="en">English</option><option value="da">Dansk</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label>
           <label class="f">Idioma que aprendes<select id="targetLang"><option value="en">Inglés</option><option value="es">Español</option><option value="da">Danés</option><option value="fr">Francés</option><option value="de">Alemán</option><option value="it">Italiano</option><option value="pt">Portugués</option></select></label>
           <label class="f">Tu nivel<select id="level"><option value="basic">Básico: explícame también lo sencillo</option><option value="mid">Intermedio: me defiendo, enséñame lo complejo</option><option value="adv">Avanzado: solo expresiones raras y matices</option></select></label>
+          <label class="f">Apariencia<select id="theme"><option value="auto">Automática (como el móvil)</option><option value="light">Clara</option><option value="dark">Oscura</option></select></label>
           <label class="f">Tarjetas por examen<select id="examSize"><option>5</option><option>8</option><option>10</option></select></label>
         </div>
         <details class="card"><summary>Instalar como app en el móvil</summary><p class="muted small">iPhone: abre la web en Safari → botón Compartir → "Añadir a pantalla de inicio". Android: menú de Chrome → "Instalar app". Se abre a pantalla completa, como una app.</p></details>
@@ -422,7 +437,7 @@ function renderHome(){
  $('#homeShelf').innerHTML=S.books.map(b=>coverHTML(b)).join('')||'<p class="muted">Aún no hay libros.</p>';
  const rec=S.books.flatMap(b=>b.chapters.map(ch=>({b,ch}))).sort((x,y)=>(y.ch.at||0)-(x.ch.at||0)).slice(0,4);
  const qs=favQuotes(),qd=$('#qday');if(qd){qd.hidden=!qs.length;if(qs.length){const q=qs[Math.floor(Date.now()/DAY)%qs.length];qd.innerHTML=`<p class="small muted" style="margin:0 0 6px">Tu frase del día</p><p class="quote">“${esc(q.t)}”</p><p class="small muted" style="margin:8px 0 0">${esc(q.b.title)}</p>`}}
- $('#recent').innerHTML=rec.map(({b,ch})=>`<button data-book="${esc(b.id)}"><span class="chip c">${esc(b.title)}</span><h3 style="margin-top:8px">${esc(ch.title)}</h3><p class="small muted" style="margin:4px 0 0">${esc(ch.keyIdea||'')}</p></button>`).join('')||'<div class="empty muted">Haz tu primera foto en Escanear.</div>';
+ $('#recent').innerHTML=rec.map(({b,ch})=>`<button data-book="${esc(b.id)}"><span class="chip c">${esc(b.title)}</span><h3 style="margin-top:8px">${esc(ch.title)}</h3><p class="small muted" style="margin:4px 0 0">${esc(ch.keyIdea||'')}</p></button>`).join('')||emptyHTML('book','Tu primer resumen te espera','Haz una foto a cualquier página y en segundos tendrás el resumen y las tarjetas.','<a class="btn coral" href="#escanear">Hacer mi primera foto</a>');
 }
 
 function renderLibrary(){const f=S.libF||'all',tags=[...new Set(S.books.flatMap(b=>b.tags||[]))].sort();
@@ -482,6 +497,20 @@ function openStats(){const L=S.profile.log||{},set=new Set(S.profile.days),cards
   <div class="kpis"><div><b>${S.books.length}</b><span>libros</span></div><div><b>${S.books.reduce((a,b)=>a+b.chapters.length,0)}</b><span>resúmenes</span></div><div><b>${rv?Math.round(ok/rv*100)+'%':'—'}</b><span>aciertos</span></div></div>
  </div>`;$('#stats').hidden=false}
 
+/* ---------- vacíos, confeti y tema ---------- */
+const ILL={
+ book:'<svg viewBox="0 0 120 120" class="float"><circle cx="60" cy="62" r="46" fill="var(--coral2)"/><rect x="34" y="34" width="40" height="54" rx="6" fill="#ff5a36"/><rect x="46" y="30" width="40" height="54" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><path d="M54 46h24M54 56h24M54 66h14" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><path d="M90 26l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ff5a36"/></svg>',
+ cards:'<svg viewBox="0 0 120 120" class="float"><circle cx="60" cy="62" r="46" fill="var(--teal2)"/><rect x="28" y="40" width="46" height="34" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="3" transform="rotate(-10 51 57)"/><rect x="46" y="44" width="46" height="34" rx="8" fill="#ff5a36"/><path d="M56 58h26M56 66h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+ party:'<svg viewBox="0 0 120 120" class="float"><circle cx="60" cy="62" r="46" fill="var(--coral2)"/><path d="M40 92l14-44 30 30z" fill="#ff5a36"/><path d="M54 48l30 30" stroke="var(--ink)" stroke-width="3"/><circle cx="78" cy="34" r="4" fill="var(--teal)"/><circle cx="92" cy="54" r="3" fill="#ffb800"/><circle cx="66" cy="26" r="3" fill="#ff5a36"/><path d="M86 40l6-6M74 44l2-8M90 66l8-2" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg>',
+ star:'<svg viewBox="0 0 120 120" class="float"><circle cx="60" cy="62" r="46" fill="#fff4d6"/><path d="M60 30l9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z" fill="#ffb800" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/></svg>',
+ search:'<svg viewBox="0 0 120 120" class="float"><circle cx="60" cy="62" r="46" fill="var(--teal2)"/><circle cx="54" cy="56" r="20" fill="var(--card)" stroke="var(--ink)" stroke-width="4"/><path d="M69 71l16 16" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/><path d="M47 52q7-8 14 0" stroke="#ff5a36" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'};
+function emptyHTML(ill,title,text,cta){return `<div class="empty2">${ILL[ill]||''}<h2>${title}</h2><p>${text}</p>${cta||''}</div>`}
+function confetti(n=70){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.createElement('div');c.className='confetti';const cols=['#ff5a36','#1fa37a','#ffb800','#5b6cff','#ff8fb1'];
+ for(let i=0;i<n;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=cols[i%cols.length];e.style.setProperty('--dx',(Math.random()*160-80)+'px');e.style.setProperty('--r',(Math.random()*720-360)+'deg');e.style.animationDelay=Math.random()*.35+'s';c.appendChild(e)}
+ document.body.appendChild(c);setTimeout(()=>c.remove(),2300)}
+function applyTheme(){const t=S.profile.theme||'auto',r=document.documentElement;if(t==='auto')delete r.dataset.theme;else r.dataset.theme=t;
+ const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=dark?'#141216':'#fbf6ef'}
+
 /* ---------- lectura exprés + voz ---------- */
 const VOICE={es:'es-ES',en:'en-US',da:'da-DK',fr:'fr-FR',de:'de-DE',it:'it-IT',pt:'pt-PT'};
 let speaking=false;
@@ -508,7 +537,7 @@ function readerClick(t){
  if(t.dataset.rd){const[bid,cid,m]=t.dataset.rd.split('|');openReader(bid,cid,m);return true}
  if(t.dataset.say){if(speaking)stopSay();else if(S.reader)say(S.reader.items);return true}
  if(t.dataset.saych){const[bid,cid]=t.dataset.saych.split('|');const{ch}=chapterById(bid,cid);if(!ch)return true;if(speaking){stopSay();return true}const L=S.profile.nativeLang;say([ch.keyIdea&&{text:ch.keyIdea,language:L},...(ch.summary||[]).map(x=>({text:x,language:L}))].filter(Boolean));return true}
- if(t.dataset.closereader){stopSay();clearInterval(S.rdT);$('#reader').hidden=true;if(t.dataset.closereader==='done'){markDay('r');toast('Lectura exprés hecha 🔥');renderHome()}return true}
+ if(t.dataset.closereader){stopSay();clearInterval(S.rdT);$('#reader').hidden=true;if(t.dataset.closereader==='done'){markDay('r');toast('Lectura exprés hecha 🔥');confetti(40);renderHome()}return true}
  if(t.id==='expressBtn'||t.id==='expressBtn5'){const rec=S.books.flatMap(b=>b.chapters.map(ch=>({b,ch}))).sort((x,y)=>(y.ch.at||0)-(x.ch.at||0));const pick=rec[Math.floor(Math.random()*Math.min(rec.length,6))];if(pick)openReader(pick.b.id,pick.ch.id,t.dataset.m||'1');else toast('Escanea algo primero');return true}
  return false}
 
@@ -526,7 +555,7 @@ function runSearch(raw){const q=norm(raw.trim()),r=$('#sres');
   for(const c of b.cards){const txt=[c.exp,c.mean,...(c.ex||[])].find(t=>t&&norm(t).includes(q));if(txt)K.push(`<button class="sr" data-scard="${esc(c.id)}"><b>${snip(c.exp,q)}</b><span>${txt===c.exp?esc(c.mean):snip(txt,q)}</span></button>`);
    if(c.note&&norm(c.note).includes(q))N.push(`<button class="sr" data-scard="${esc(c.id)}"><b>Nota · ${esc(c.exp)}</b><span>${snip(c.note,q)}</span></button>`)}}
  const sec=(t,a)=>a.length?`<h4>${t} · ${a.length}</h4>${a.slice(0,30).join('')}`:'';
- r.innerHTML=sec('Libros',B)+sec('Tarjetas',K)+sec('Resúmenes',C)+sec('Notas',N)||`<div class="empty muted">Nada con «${esc(raw)}». Prueba otra palabra.</div>`}
+ r.innerHTML=sec('Libros',B)+sec('Tarjetas',K)+sec('Resúmenes',C)+sec('Notas',N)||emptyHTML('search','Nada por aquí',`No encuentro «${esc(raw)}». Prueba otra palabra o una parte de ella.`)}
 function openSearch(){$('#srch').hidden=false;$('#q').value='';runSearch('');setTimeout(()=>$('#q').focus(),50)}
 function closeSearch(save){const v=$('#q').value.trim();if(save&&v.length>1){S.profile.recentQ=[v,...(S.profile.recentQ||[]).filter(x=>x!==v)].slice(0,6);persist('profile','me')}$('#srch').hidden=true}
 function searchClick(t){
@@ -551,15 +580,15 @@ function renderDeck(){
  $$('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.mode===S.deckMode));
  $('#deckBook').innerHTML=`<option value="all">Todos los libros</option>`+S.books.map(b=>`<option value="${esc(b.id)}" ${S.deckBook===b.id?'selected':''}>${esc(b.title)}</option>`).join('');
  const d=$('#deck');let cs=deckCards();
- if(S.deckMode==='fav'){cs=cs.filter(c=>c.fav);const qs=favQuotes().filter(q=>S.deckBook==='all'||q.b.id===S.deckBook);d.innerHTML=(qs.length?`<h3 style="margin:4px 0 10px">Frases favoritas</h3><div class="quotes">${qs.map(quoteHTML).join('')}</div><h3 style="margin:22px 0 10px">Expresiones favoritas</h3>`:'')+(cs.length?`<div class="stack">${cs.map(cardHTML).join('')}</div>`:`<div class="empty muted">Marca con la estrella las expresiones, y con el corazón las frases de los resúmenes, para tenerlas a mano.</div>`);return}
- if(S.deckMode==='all'||S.deckMode==='fav'){d.innerHTML=cs.length?`<div class="stack">${cs.map(cardHTML).join('')}</div>`:`<div class="empty muted">${S.deckMode==='fav'?'Marca con la estrella las expresiones que quieras tener a mano.':'Sin tarjetas todavía.'}</div>`;return}
+ if(S.deckMode==='fav'){cs=cs.filter(c=>c.fav);const qs=favQuotes().filter(q=>S.deckBook==='all'||q.b.id===S.deckBook);d.innerHTML=(qs.length?`<h3 style="margin:4px 0 10px">Frases favoritas</h3><div class="quotes">${qs.map(quoteHTML).join('')}</div><h3 style="margin:22px 0 10px">Expresiones favoritas</h3>`:'')+(cs.length?`<div class="stack">${cs.map(cardHTML).join('')}</div>`:emptyHTML('star','Aún sin favoritas','Toca la ⭐ en una tarjeta o el ♥ en una frase del resumen y aparecerán aquí.'));return}
+ if(S.deckMode==='all'||S.deckMode==='fav'){d.innerHTML=cs.length?`<div class="stack">${cs.map(cardHTML).join('')}</div>`:(S.deckMode==='fav'?emptyHTML('star','Aún sin favoritas','Toca la ⭐ en una tarjeta o el ♥ en una frase del resumen y aparecerán aquí.'):emptyHTML('cards','Sin tarjetas todavía','Escanea una página en otro idioma y te creo las tarjetas con lo que merece la pena aprender.','<a class="btn coral" href="#escanear">Escanear ahora</a>'));return}
  if(S.deckMode==='learn'){const due=cs.filter(c=>(c.due||0)<=Date.now()).sort((a,b)=>(a.lvl||0)-(b.lvl||0));
-  if(!due.length){d.innerHTML='<div class="empty"><h2>Al día</h2><p class="muted">No hay tarjetas pendientes. Prueba «Mezclar» o haz un examen.</p></div>';return}
+  if(!due.length){d.innerHTML=emptyHTML('party','¡Al día!','No tienes tarjetas pendientes. Repasa por gusto con «Mezclar» o ponte a prueba.','<button class="btn coral" data-mode2="exam">Hacer un examen</button>');if(!S._partied){S._partied=1;confetti()}return}
   const c=due[0],known=cs.filter(x=>x.lvl>=3).length;
   d.innerHTML=`<div class="stack"><div class="meter"><i style="width:${cs.length?Math.round(known/cs.length*100):0}%"></i></div><p class="small muted">${due.length} pendientes · ${known} de ${cs.length} dominadas</p>${swipeHTML(c,false)}${gradeRow(c)}</div>`;bindSwipe();return}
  if(S.deckMode==='mix'){const key=S.deckBook+'|'+cs.length;
   if(!S.mix||S.mix.key!==key){S.mix={key,q:shuffle(cs.map(c=>c.id)),done:0,ok:0,hide:S.mix?.hide||false}}
-  const m=S.mix;if(!m.q.length){d.innerHTML=`<div class="empty"><h2>¡Ronda completa!</h2><p class="muted">${m.ok} de ${m.done} marcadas como sabidas.</p><button class="btn coral" data-remix="1">Otra ronda</button></div>`;return}
+  const m=S.mix;if(!m.q.length){d.innerHTML=emptyHTML('party','¡Ronda completa!',`${m.ok} de ${m.done} marcadas como sabidas.`,'<button class="btn coral" data-remix="1">Otra ronda</button>');if(!m.cel){m.cel=1;confetti()}return}
   const c=findCard(m.q[0]).c;if(!c){m.q.shift();return renderDeck()}const cc=allCards().find(x=>x.id===c.id);
   d.innerHTML=`<div class="stack"><div class="meter"><i style="width:${Math.round(m.done/(m.done+m.q.length)*100)}%"></i></div><p class="small muted">Mezcla · ${m.q.length} por ver · ${m.ok} sabidas</p>
   <label class="tgl"><input type="checkbox" id="mixHide" ${m.hide?'checked':''}> Modo reto: ocultar el significado hasta tocar</label>
@@ -607,11 +636,11 @@ function hl(sentence,exp){const re=w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  for(let n=Math.min(3,words.length);n>0;n--){const m=sentence.match(new RegExp('\\b'+words.slice(0,n).map(w=>re(w.replace(/'s$/,''))).join('\\W+')+'\\w*','i'));
   if(m)return esc(sentence.slice(0,m.index))+'<mark>'+esc(m[0])+'</mark>'+esc(sentence.slice(m.index+m[0].length))}
  return esc(sentence)}
-function renderExam(){const d=$('#deck');if(deckCards().length<3){d.innerHTML='<div class="empty muted">Necesitas al menos 3 tarjetas para un examen.</div>';return}
+function renderExam(){const d=$('#deck');if(deckCards().length<3){d.innerHTML=emptyHTML('cards','Aún no hay examen','Necesitas al menos 3 tarjetas. Escanea una página y vuelve.','<a class="btn coral" href="#escanear">Escanear</a>');return}
  const kind=S.profile.examType||'mix';
  const picker=`<div class="chips">${EXTYPES.map(([k,n])=>`<button class="chipb ${kind===k?'on':''}" data-extype="${k}">${n}</button>`).join('')}</div>`;
  if(!S.exam)startExam();const E=S.exam;
- if(E.i>=E.qs.length){const pct=E.score/E.qs.length;d.innerHTML=`${picker}<div class="card empty"><div class="big">${pct===1?'🏆':pct>=.6?'💪':'📚'}</div><h1>${E.score} / ${E.qs.length}</h1><p class="muted">${pct===1?'Perfecto. Estas ya son tuyas.':'Las que fallaste vuelven antes a tu repaso.'}</p><button class="btn coral" id="examAgain">Otro examen</button></div>`;return}
+ if(E.i>=E.qs.length){const pct=E.score/E.qs.length;if(pct===1&&!E.cel){E.cel=1;setTimeout(confetti,150)}d.innerHTML=`${picker}<div class="card empty"><div class="big">${pct===1?'🏆':pct>=.6?'💪':'📚'}</div><h1>${E.score} / ${E.qs.length}</h1><p class="muted">${pct===1?'Perfecto. Estas ya son tuyas.':'Las que fallaste vuelven antes a tu repaso.'}</p><button class="btn coral" id="examAgain">Otro examen</button></div>`;return}
  const q=E.qs[E.i],done=q.ans!==null,sent=(q.c.ex||[])[0]||q.c.exp;
  const LBL={mean:'Lee la frase y deduce',gap:'Rellena el hueco',pick:'Elige la frase',match:'Empareja cada expresión con su significado'};
  let body='';
@@ -695,7 +724,7 @@ function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:'hoy'
  if(t==='biblioteca'){if($('#bookView').dataset.keep)delete $('#bookView').dataset.keep;else{$('#bookView').hidden=true;$('#libList').hidden=false}}
  if(t==='hoy')renderHome();if(t==='tarjetas')renderDeck();if(t==='escanear'){if(!$('#scanResult').hidden&&!S.files.length){}else renderScanForm()}}
 function render(){renderHome();renderLibrary();renderDeck();renderScanForm();
- const P=S.profile;$('#nativeLang').value=P.nativeLang;$('#targetLang').value=P.targetLang;$('#level').value=P.level;$('#examSize').value=String(P.examSize)}
+ const P=S.profile;$('#nativeLang').value=P.nativeLang;$('#targetLang').value=P.targetLang;$('#level').value=P.level;$('#examSize').value=String(P.examSize);$('#theme').value=P.theme||'auto';applyTheme()}
 
 document.addEventListener('click',async e=>{
  const t=e.target.closest('button,a');if(!t)return;
@@ -722,6 +751,7 @@ document.addEventListener('click',async e=>{
  if(t.dataset.kind){S.kind=t.dataset.kind;$$('#kindSel .chipb').forEach(x=>x.classList.toggle('on',x===t));return}
  if(t.dataset.libf){S.libF=t.dataset.libf;renderLibrary();return}
  if(t.dataset.rmtag||t.dataset.setkind){const b=S.books.find(x=>x.id===S.openId);if(!b)return;if(t.dataset.rmtag)b.tags=(b.tags||[]).filter(x=>x!==t.dataset.rmtag);else b.kind=t.dataset.setkind;b.updatedAt=Date.now();persist('book',b.id);const y=scrollY;openBook(b.id);scrollTo(0,y);renderLibrary();renderHome();return}
+ if(t.dataset.mode2){S.deckMode=t.dataset.mode2;S.exam=null;renderDeck();return}
  if(t.dataset.remix){S.mix=null;renderDeck();return}
  if(t.parentElement?.classList.contains('seg')){S.deckMode=t.dataset.mode;if(S.deckMode==='exam')S.exam=null;renderDeck();return}
  if(t.dataset.opt!==undefined&&S.exam){const q=S.exam.qs[S.exam.i];if(q.ans!==null)return;q.ans=+t.dataset.opt;const ok=q.opts[q.ans]===q.correct;if(ok)S.exam.score++;
@@ -752,6 +782,8 @@ document.addEventListener('input',e=>{if(e.target.id==='pasteTxt'){const n=e.tar
 $('#q').addEventListener('input',e=>runSearch(e.target.value));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#srch').hidden)closeSearch();if(e.key==='Escape'){$('#stats').hidden=true;if(!$('#reader').hidden){stopSay();$('#reader').hidden=true}}if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();openSearch()}});
 $('#deck').addEventListener('change',e=>{if(e.target.id==='mixHide'&&S.mix){S.mix.hide=e.target.checked;renderDeck()}});
+$('#theme').addEventListener('change',e=>{S.profile.theme=e.target.value;applyTheme();persist('profile','me');toast('Apariencia cambiada')});
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);
 ['nativeLang','targetLang','level','examSize'].forEach(k=>$('#'+k).addEventListener('change',e=>{S.profile[k]=k==='examSize'?+e.target.value:e.target.value;persist('profile','me');toast('Guardado')}));
 addEventListener('hashchange',route);
 
