@@ -47,6 +47,18 @@ nav.tabs a.scan span.ic{background:var(--coral);width:52px;height:52px;border-ra
 nav.tabs svg{width:24px;height:24px}
 .card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:18px}
 .stack>*+*{margin-top:14px}
+.sp+.pill{margin-right:8px}
+.srch{position:fixed;inset:0;z-index:18;background:var(--bg);display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 16px 16px;max-width:640px;margin:0 auto;animation:fadeUp .2s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.srow{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:6px 6px 6px 14px;color:var(--mute)}
+.srow input{flex:1;min-width:0;border:0;background:transparent;font-size:17px;padding:10px 0;color:var(--ink);outline:none}
+.sres{overflow:auto;flex:1;padding:6px 2px 40px}
+.sres h4{margin:18px 4px 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.sr{display:block;width:100%;text-align:left;border:0;background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;box-shadow:var(--shadow);color:var(--ink);font:inherit}
+.sr b{display:block;font-family:Manrope,sans-serif}.sr span{font-size:14px;color:var(--mute)}
+.sr mark,.sres mark{background:var(--coral2);color:inherit;border-radius:3px}
+.recent-q{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+
 .swipe{touch-action:pan-y;user-select:none;cursor:grab;transition:transform .25s ease,opacity .25s;will-change:transform;position:relative}
 .swipe.drag{transition:none;cursor:grabbing}
 .swipe .tag{position:absolute;top:-12px;z-index:3;padding:6px 12px;border-radius:999px;font:800 14px Manrope,sans-serif;opacity:0;transition:opacity .1s;pointer-events:none}
@@ -92,6 +104,7 @@ ul.sum.fv{list-style:none;padding-left:0}ul.sum.fv li{display:flex;gap:8px;align
 
 .key{border-left:4px solid var(--coral);padding:8px 12px;background:var(--coral2);border-radius:0 12px 12px 0;font-weight:600}
 /* tarjeta de expresión */
+.flash.pulse{animation:pulse 1.2s ease 2}@keyframes pulse{50%{box-shadow:0 0 0 4px var(--coral)}}
 .flash{background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:22px;position:relative}
 .flash .exp{font:800 26px/1.15 Manrope,sans-serif;padding-right:110px}
 .flash .mean{margin-top:10px;font-size:18px;font-weight:600;color:var(--teal)}
@@ -151,11 +164,13 @@ details summary{cursor:pointer;font-weight:700}
 </div>
 
 <div class="onb" id="onb" hidden></div>
+<div class="srch" id="srch" hidden><div class="srow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Busca en libros, resúmenes, tarjetas y notas" autocomplete="off" enterkeyhint="search"><button class="pill" id="srchClose">Cerrar</button></div><div id="sres" class="sres"></div></div>
 
 <div class="app">
   <header class="top">
     <div class="brand"><svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="40" height="46" rx="8" fill="#ff5a36"/><path d="M14 22h22M14 30h22M14 38h14" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="18" r="12" fill="currentColor"/><path d="M48 11l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ff5a36"/></svg>SnapRead</div>
     <div class="sp"></div>
+    <button class="pill" id="searchBtn" aria-label="Buscar" style="padding:8px 11px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
     <button class="pill" id="streakPill" aria-label="Racha de días"><span>🔥</span><span id="streakN">0</span></button>
   </header>
 
@@ -342,12 +357,37 @@ function openBook(id){
  v.innerHTML=`<button class="pill" id="backLib">← Biblioteca</button>
   <div class="row" style="align-items:flex-end">${coverHTML(b,'big')}<div><h1 style="font-size:26px">${esc(b.title)}</h1><p class="muted" style="margin:6px 0 10px">${esc(b.author||'')}</p><span class="chip">${b.chapters.length} capítulos</span> <span class="chip c">${b.cards.length} tarjetas</span></div></div>
   <div class="row wrap"><button class="btn coral" data-addch="${esc(b.id)}">+ Nuevo capítulo</button><button class="btn ghost" data-study="${esc(b.id)}">Estudiar sus tarjetas</button></div>
-  ${b.chapters.map((ch,i)=>`<details class="card" ${i===b.chapters.length-1?'open':''}><summary>${esc(ch.title)} ${ch.pages?`<span class="small muted">· págs. ${esc(ch.pages)}</span>`:''}</summary>${ch.keyIdea?`<p class="key" style="margin-top:12px">${esc(ch.keyIdea)}</p>`:''}<ul class="sum fv">${(ch.summary||[]).map((s,j)=>{const on=(ch.favs||[]).includes(j);return `<li><span>${esc(s)}</span><button class="hb ${on?'on':''}" data-qfav="${esc(b.id)}|${esc(ch.id)}|${j}" aria-label="Frase favorita">${on?ICON.heart:ICON.heartO}</button></li>`}).join('')}</ul><label class="small muted" style="display:block;margin:14px 0 6px">Nota del capítulo</label><textarea class="ta" rows="2" data-chnote="${esc(b.id)}|${esc(ch.id)}" placeholder="Qué te llevas de este capítulo…">${esc(ch.note||'')}</textarea></details>`).join('')}
+  ${b.chapters.map((ch,i)=>`<details class="card" data-ch="${esc(ch.id)}" ${i===b.chapters.length-1?'open':''}><summary>${esc(ch.title)} ${ch.pages?`<span class="small muted">· págs. ${esc(ch.pages)}</span>`:''}</summary>${ch.keyIdea?`<p class="key" style="margin-top:12px">${esc(ch.keyIdea)}</p>`:''}<ul class="sum fv">${(ch.summary||[]).map((s,j)=>{const on=(ch.favs||[]).includes(j);return `<li><span>${esc(s)}</span><button class="hb ${on?'on':''}" data-qfav="${esc(b.id)}|${esc(ch.id)}|${j}" aria-label="Frase favorita">${on?ICON.heart:ICON.heartO}</button></li>`}).join('')}</ul><label class="small muted" style="display:block;margin:14px 0 6px">Nota del capítulo</label><textarea class="ta" rows="2" data-chnote="${esc(b.id)}|${esc(ch.id)}" placeholder="Qué te llevas de este capítulo…">${esc(ch.note||'')}</textarea></details>`).join('')}
   <div class="card stack"><h3>Mis notas</h3><textarea id="notes" class="ta" rows="5" placeholder="Lo que quieres recordar de este libro…">${esc(b.notes||'')}</textarea></div>
   <button class="btn ghost" data-delbook="${esc(b.id)}" style="color:var(--coral)">Eliminar libro</button>`;
  $('#notes').addEventListener('input',e=>{b.notes=e.target.value;b.updatedAt=Date.now();persist('book',b.id)});
  scrollTo(0,0);
 }
+
+/* ---------- búsqueda ---------- */
+function norm(x){return (x||'').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function snip(text,q){const n=norm(text),i=n.indexOf(q);if(i<0)return esc(text.slice(0,110));const a=Math.max(0,i-40),pre=a?'…':'';
+ return pre+esc(text.slice(a,i))+'<mark>'+esc(text.slice(i,i+q.length))+'</mark>'+esc(text.slice(i+q.length,i+q.length+80))+(i+q.length+80<text.length?'…':'')}
+function runSearch(raw){const q=norm(raw.trim()),r=$('#sres');
+ if(q.length<2){const rec=(S.profile.recentQ||[]);r.innerHTML=`<h4>Prueba con</h4><div class="recent-q">${(rec.length?rec:['emoción','to thrive','memoria','nota']).map(x=>`<button class="pill" data-sq="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;return}
+ const B=[],C=[],K=[],N=[];
+ for(const b of S.books){if(norm(b.title+' '+b.author).includes(q))B.push(`<button class="sr" data-sbook="${esc(b.id)}"><b>${snip(b.title,q)}</b><span>${esc(b.author||'')} · ${b.chapters.length} capítulos</span></button>`);
+  if(b.notes&&norm(b.notes).includes(q))N.push(`<button class="sr" data-sbook="${esc(b.id)}"><b>Notas · ${esc(b.title)}</b><span>${snip(b.notes,q)}</span></button>`);
+  for(const ch of b.chapters){const txt=[ch.title,ch.keyIdea,...(ch.summary||[])].find(t=>t&&norm(t).includes(q));if(txt)C.push(`<button class="sr" data-sbook="${esc(b.id)}" data-sch="${esc(ch.id)}"><b>${esc(ch.title)}</b><span>${snip(txt,q)}</span></button>`);
+   if(ch.note&&norm(ch.note).includes(q))N.push(`<button class="sr" data-sbook="${esc(b.id)}" data-sch="${esc(ch.id)}"><b>Nota · ${esc(ch.title)}</b><span>${snip(ch.note,q)}</span></button>`)}
+  for(const c of b.cards){const txt=[c.exp,c.mean,...(c.ex||[])].find(t=>t&&norm(t).includes(q));if(txt)K.push(`<button class="sr" data-scard="${esc(c.id)}"><b>${snip(c.exp,q)}</b><span>${txt===c.exp?esc(c.mean):snip(txt,q)}</span></button>`);
+   if(c.note&&norm(c.note).includes(q))N.push(`<button class="sr" data-scard="${esc(c.id)}"><b>Nota · ${esc(c.exp)}</b><span>${snip(c.note,q)}</span></button>`)}}
+ const sec=(t,a)=>a.length?`<h4>${t} · ${a.length}</h4>${a.slice(0,30).join('')}`:'';
+ r.innerHTML=sec('Libros',B)+sec('Tarjetas',K)+sec('Resúmenes',C)+sec('Notas',N)||`<div class="empty muted">Nada con «${esc(raw)}». Prueba otra palabra.</div>`}
+function openSearch(){$('#srch').hidden=false;$('#q').value='';runSearch('');setTimeout(()=>$('#q').focus(),50)}
+function closeSearch(save){const v=$('#q').value.trim();if(save&&v.length>1){S.profile.recentQ=[v,...(S.profile.recentQ||[]).filter(x=>x!==v)].slice(0,6);persist('profile','me')}$('#srch').hidden=true}
+function searchClick(t){
+ if(t.id==='searchBtn'){openSearch();return true}
+ if(t.id==='srchClose'){closeSearch();return true}
+ if(t.dataset.sq){$('#q').value=t.dataset.sq;runSearch(t.dataset.sq);return true}
+ if(t.dataset.sbook){closeSearch(true);openBook(t.dataset.sbook);if(t.dataset.sch)setTimeout(()=>{const d=document.querySelector(`#bookView details[data-ch="${CSS.escape(t.dataset.sch)}"]`);if(d){d.open=true;d.scrollIntoView({block:'start',behavior:'smooth'})}},60);return true}
+ if(t.dataset.scard){closeSearch(true);const{b}=findCard(t.dataset.scard);S.deckBook=b?b.id:'all';S.deckMode='all';location.hash='#tarjetas';renderDeck();setTimeout(()=>{const el=document.querySelector(`#deck [data-card="${CSS.escape(t.dataset.scard)}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('pulse')}},80);return true}
+ return false}
 
 /* ---------- tarjetas ---------- */
 function cardHTML(c){return `<article class="flash" data-card="${esc(c.id)}">
@@ -479,6 +519,7 @@ function render(){renderHome();renderLibrary();renderDeck();renderScanForm();
 document.addEventListener('click',async e=>{
  const t=e.target.closest('button,a');if(!t)return;
  if(onbClick(t))return;
+ if(searchClick(t))return;
  if(t.dataset.book){e.preventDefault();openBook(t.dataset.book);return}
  if(t.id==='backLib'){$('#bookView').hidden=true;$('#libList').hidden=false;return}
  if(t.dataset.go){S.deckMode=t.dataset.mode||'all';location.hash='#'+t.dataset.go;renderDeck();return}
@@ -509,6 +550,8 @@ $('#deckBook').addEventListener('change',e=>{S.deckBook=e.target.value;S.exam=nu
 document.addEventListener('input',e=>{const el=e.target;
  if(el.dataset.chnote){const[bid,cid]=el.dataset.chnote.split('|');const b=S.books.find(x=>x.id===bid),ch=b?.chapters.find(x=>x.id===cid);if(!ch)return;ch.note=el.value;b.updatedAt=Date.now();persist('book',b.id)}
  if(el.dataset.cardnote){const{b,c}=findCard(el.dataset.cardnote);if(!c)return;c.note=el.value;b.updatedAt=Date.now();persist('book',b.id);const n=el.closest('.flash');let cn=n.querySelector('.cnote');if(!cn&&c.note){cn=document.createElement('div');cn.className='cnote';n.querySelector('.cne').before(cn)}if(cn){if(c.note)cn.innerHTML='<b>Mi nota</b>'+esc(c.note);else cn.remove()}n.querySelector('[data-cnote]').classList.toggle('on',!!c.note)}});
+$('#q').addEventListener('input',e=>runSearch(e.target.value));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#srch').hidden)closeSearch();if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();openSearch()}});
 $('#deck').addEventListener('change',e=>{if(e.target.id==='mixHide'&&S.mix){S.mix.hide=e.target.checked;renderDeck()}});
 ['nativeLang','targetLang','level','examSize'].forEach(k=>$('#'+k).addEventListener('change',e=>{S.profile[k]=k==='examSize'?+e.target.value:e.target.value;persist('profile','me');toast('Guardado')}));
 addEventListener('hashchange',route);
