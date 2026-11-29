@@ -8,7 +8,7 @@ Publicar: get_artifact → publish_files(slug, base_version, files) · capacidad
 Reglas de producto (Carlos): resumen primero; tarjetas = expresión + significado + ejemplos (nunca preguntar sin enseñar); examen solo si lo pide, con frases de contexto y pocas cada vez; nivel intermedio (saltar lo básico); todo se guarda.
 
 1. Onboarding de 3 pasos tras el login (idioma, idioma que aprendes, nivel) + pantalla de bienvenida con ejemplo
-2. Modo "Mezclar" en tarjetas + gestos de deslizar (derecha = la tengo, izquierda = repasar) + volteo animado
+2. Modo "Mezclar" en tarjetas + gestos de deslizar (derecha = la tengo, izquierda = repasar) + volteo animado — HECHO
 3. Notas por capítulo y por tarjeta; marcar frases del resumen como favoritas
 4. Buscador global (libros, resúmenes, tarjetas) desde la cabecera
 5. Portadas: varios estilos generados + usar la foto como portada
