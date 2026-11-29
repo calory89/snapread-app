@@ -25,7 +25,7 @@ Reglas de producto (Carlos): resumen primero; tarjetas = expresión + significad
 16. Interfaz en español e inglés — HECHO
 17. Versión independiente para GitHub Pages/dominio propio (clave API propia, Google Sign-In real) + landing — HECHO
 18. Accesibilidad, rendimiento, pruebas en 360px — HECHO
-19. Pulido visual global, logo e iconos finales
+19. Pulido visual global, logo e iconos finales — HECHO
 20. QA final, informe en el proyecto (claude/snapread-informe.md) y resumen para Carlos
 
 

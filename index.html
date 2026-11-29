@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>SnapRead</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:image" content="og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -247,7 +249,7 @@ details summary{cursor:pointer;font-weight:700}
 <body><a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Saltar al contenido</a>
 <div class="login" id="login" hidden>
   <div>
-    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="40" height="46" rx="8" fill="#fff"/><path d="M14 22h22M14 30h22M14 38h14" stroke="#ff5a36" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="18" r="12" fill="#1c1a1e"/><path d="M48 11l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/></svg>
+    <svg width="72" height="72" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#fff"/><path fill-opacity="1" d="M256 196c-38-30-92-42-148-36v196c56-6 110 6 148 36 38-30 92-42 148-36V160c-56-6-110 6-148 36z" fill="#ff5a36"/><path d="M256 196v196" stroke="#fff" stroke-width="16" stroke-linecap="round"/><path d="M256 58l17 42 42 17-42 17-17 42-17-42-42-17 42-17z" fill="#1c1a1e"/></svg>
     <h1>Lee más rápido.<br>Aprende idiomas sin darte cuenta.</h1>
     <p>Haz una foto a cualquier página. SnapRead te la resume y convierte cada expresión nueva en una tarjeta para aprender.</p>
   </div>
@@ -267,7 +269,7 @@ details summary{cursor:pointer;font-weight:700}
 
 <div class="app">
   <header class="top">
-    <div class="brand"><svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="40" height="46" rx="8" fill="#ff5a36"/><path d="M14 22h22M14 30h22M14 38h14" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="18" r="12" fill="currentColor"/><path d="M48 11l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ff5a36"/></svg>SnapRead</div>
+    <div class="brand"><svg width="28" height="28" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#ff5a36"/><path d="M256 196c-38-30-92-42-148-36v196c56-6 110 6 148 36 38-30 92-42 148-36V160c-56-6-110 6-148 36z" fill="#fff"/><path d="M256 196v196" stroke="#ff5a36" stroke-width="16" stroke-linecap="round"/><path d="M256 58l17 42 42 17-42 17-17 42-17-42-42-17 42-17z" fill="currentColor"/></svg>SnapRead</div>
     <div class="sp"></div>
     <button class="pill" id="searchBtn" aria-label="Buscar" style="padding:8px 11px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
     <button class="pill" id="streakPill" aria-label="Racha de días"><span>🔥</span><span id="streakN">0</span></button>
