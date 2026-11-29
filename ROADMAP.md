@@ -27,3 +27,9 @@ Reglas de producto (Carlos): resumen primero; tarjetas = expresión + significad
 18. Accesibilidad, rendimiento, pruebas en 360px
 19. Pulido visual global, logo e iconos finales
 20. QA final, informe en el proyecto (claude/snapread-informe.md) y resumen para Carlos
+
+
+## GitHub (OK de Carlos, 29-nov)
+- Repo público: https://github.com/calory89/snapread-app (rama main, GitHub Pages desde la raíz, sin Actions propias).
+- Web: https://calory89.github.io/snapread-app/
+- En cada tanda, tras publicar el artifact: `git push origin main` desde /home/claude/snapread.
