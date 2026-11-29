@@ -105,6 +105,15 @@ mark{background:var(--coral2);color:inherit;border-radius:6px;padding:0 4px;font
 .login .fine{font-size:12.5px;opacity:.85;text-align:center;margin-top:10px}
 details summary{cursor:pointer;font-weight:700}
 [hidden]{display:none!important}
+.onb{position:fixed;inset:0;z-index:19;background:var(--bg);display:flex;flex-direction:column;padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+.onb .dots{display:flex;gap:6px;margin-bottom:26px}.onb .dots i{height:6px;flex:1;border-radius:6px;background:var(--line)}.onb .dots i.on{background:var(--coral)}
+.onb .ch{display:grid;gap:10px;margin-top:22px}
+.onb .ch button{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:18px;padding:14px 16px;min-height:60px;font-weight:600}
+.onb .ch button.on{border-color:var(--coral);background:var(--coral2)}
+.onb .ch button small{display:block;font-weight:500;color:var(--mute);font-size:13.5px}
+.onb .ch .fl{font-size:26px}
+.onb .foot{margin-top:auto;display:flex;gap:10px}
+
 </style>
 </head>
 <body>
@@ -119,6 +128,8 @@ details summary{cursor:pointer;font-weight:700}
     <p class="fine" id="loginNote">Tu progreso se guarda en tu cuenta.</p>
   </div>
 </div>
+
+<div class="onb" id="onb" hidden></div>
 
 <div class="app">
   <header class="top">
@@ -277,7 +288,7 @@ async function connect(){
   if(books.length){S.books=books.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));books.forEach(b=>lastJSON.set('book:'+b.id,JSON.stringify(b)))}
   else if(!S.books.length){S.books=[seedBook()]}
   if(!books.length)S.books.forEach(b=>persist('book',b.id));
-  if(prof)Object.assign(S.profile,prof);
+  if(prof){Object.assign(S.profile,prof);if(S.profile.onboarded)$('#onb').hidden=true}
   saveLocal();render();
  }catch(e){clearTimeout(timer);if(!S.books.length)S.books=[seedBook()];render()}
 }
@@ -393,6 +404,24 @@ Responde SOLO con JSON válido: {"title":"título del libro o texto","author":"a
  $('#scanBusy').hidden=true;
 }
 
+
+/* ---------- onboarding ---------- */
+const ONB=[
+ {k:'nativeLang',t:'¿En qué idioma quieres los resúmenes?',d:'Te explicaré todo en este idioma.',o:[['es','🇪🇸','Español'],['en','🇬🇧','English'],['da','🇩🇰','Dansk'],['fr','🇫🇷','Français'],['de','🇩🇪','Deutsch']]},
+ {k:'targetLang',t:'¿Qué idioma quieres aprender?',d:'Cuando leas en este idioma, crearé tarjetas con sus expresiones.',o:[['en','🇬🇧','Inglés'],['es','🇪🇸','Español'],['da','🇩🇰','Danés'],['fr','🇫🇷','Francés'],['de','🇩🇪','Alemán'],['it','🇮🇹','Italiano'],['pt','🇵🇹','Portugués']]},
+ {k:'level',t:'¿Qué nivel tienes?',d:'Así no te enseño lo que ya sabes.',o:[['basic','🌱','Básico','Explícame también lo sencillo'],['mid','🚀','Intermedio','Me defiendo; enséñame lo complejo'],['adv','🎯','Avanzado','Solo expresiones raras y matices']]},
+ {k:'done',t:'Todo listo',d:'Así funciona SnapRead:',o:[]}];
+let onbStep=0;
+function renderOnb(){const st=ONB[onbStep],o=$('#onb');o.hidden=false;
+ o.innerHTML=`<div class="dots">${ONB.map((_,i)=>`<i class="${i<=onbStep?'on':''}"></i>`).join('')}</div>
+ <h1>${esc(st.t)}</h1><p class="muted" style="margin:8px 0 0">${esc(st.d)}</p>
+ ${st.k==='done'?`<div class="ch">${[['📸','Haz una foto','De un libro, un artículo o cualquier texto.'],['⚡','Lee el resumen','Lo importante en un minuto, no una traducción.'],['🃏','Aprende con tarjetas','Expresión, significado y ejemplos. Examen solo si quieres.']].map(([f,a,b])=>`<button disabled style="opacity:1"><span class="fl">${f}</span><span>${a}<small>${b}</small></span></button>`).join('')}</div><p class="small muted" style="margin-top:16px">Te he dejado un libro de ejemplo en la biblioteca para que lo pruebes ya.</p>`
+ :`<div class="ch">${st.o.map(([v,f,a,b])=>`<button data-onb="${esc(v)}" class="${S.profile[st.k]===v?'on':''}"><span class="fl">${f}</span><span>${esc(a)}${b?`<small>${esc(b)}</small>`:''}</span></button>`).join('')}</div>`}
+ <div class="foot">${onbStep?'<button class="btn ghost" data-onbback="1">Atrás</button>':''}<button class="btn coral" style="flex:1" data-onbnext="1">${st.k==='done'?'Empezar a leer':'Continuar'}</button></div>`}
+function onbClick(t){if(t.dataset.onb){S.profile[ONB[onbStep].k]=t.dataset.onb;renderOnb();return true}
+ if(t.dataset.onbback){onbStep--;renderOnb();return true}
+ if(t.dataset.onbnext){if(ONB[onbStep].k==='done'){S.profile.onboarded=true;persist('profile','me');$('#onb').hidden=true;render();location.hash='#hoy';return true}onbStep++;renderOnb();return true}return false}
+
 /* ---------- navegación ---------- */
 const TABS=['hoy','escanear','biblioteca','tarjetas','perfil'];
 function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:'hoy';
@@ -404,6 +433,7 @@ function render(){renderHome();renderLibrary();renderDeck();renderScanForm();
 
 document.addEventListener('click',async e=>{
  const t=e.target.closest('button,a');if(!t)return;
+ if(onbClick(t))return;
  if(t.dataset.book){e.preventDefault();openBook(t.dataset.book);return}
  if(t.id==='backLib'){$('#bookView').hidden=true;$('#libList').hidden=false;return}
  if(t.dataset.go){S.deckMode=t.dataset.mode||'all';location.hash='#'+t.dataset.go;renderDeck();return}
@@ -421,7 +451,7 @@ document.addEventListener('click',async e=>{
  if(t.id==='examAgain'){S.exam=null;renderExam();return}
  if(t.id==='goScan'){runScan();return}
  if(t.id==='scanMore'){$('#scanResult').hidden=true;$('#scanForm').hidden=false;renderScanForm();return}
- if(t.id==='gLogin'){$('#login').hidden=true;try{localStorage.setItem(LS+'.in','1')}catch(e){}return}
+ if(t.id==='gLogin'){$('#login').hidden=true;try{localStorage.setItem(LS+'.in','1')}catch(e){}if(!S.profile.onboarded){onbStep=0;renderOnb()}return}
  if(t.id==='exportBtn'){try{await navigator.clipboard.writeText(JSON.stringify({books:S.books},null,1));toast('Copiado')}catch(err){toast('No se pudo copiar')}return}
  if(t.id==='streakPill'){toast(`Racha de ${streak()} días. ¡Sigue así!`);return}
 });
@@ -432,7 +462,7 @@ $('#deckBook').addEventListener('change',e=>{S.deckBook=e.target.value;S.exam=nu
 addEventListener('hashchange',route);
 
 loadLocal();let logged=false;try{logged=localStorage.getItem(LS+'.in')==='1'}catch(e){}
-$('#login').hidden=logged;
+$('#login').hidden=logged;if(logged&&!S.profile.onboarded)renderOnb();
 render();route();
 setTimeout(connect,0);
 }
