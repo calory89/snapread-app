@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SnapRead · Haz una foto, entiende el libro, aprende el idioma</title>
+<meta name="description" content="Haz una foto a cualquier página: SnapRead te da el resumen en un minuto y convierte las expresiones difíciles en tarjetas para aprender idiomas. Gratis.">
+<meta property="og:title" content="SnapRead · Lee más rápido. Aprende idiomas sin darte cuenta.">
+<meta property="og:description" content="Foto → resumen en un minuto → tarjetas con las expresiones que merece la pena aprender.">
+<meta name="theme-color" content="#fbf6ee">
+<link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ee,#141215);--ink:light-dark(#1c1a1e,#f3eee6);--mute:light-dark(#6b6460,#a59d96);--card:light-dark(#fff,#1f1c21);--line:light-dark(#ece3d6,#2d292f);--coral:#ff5a36;--teal:light-dark(#0f766e,#4fd1c5);--teal2:light-dark(#d9f1ee,#15302d)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.02em}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.logo{display:flex;align-items:center;gap:10px;font:800 20px Manrope;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border-radius:999px;background:var(--ink);color:var(--bg);font:700 16px Manrope;text-decoration:none;border:0;transition:transform .15s}
+.btn:active{transform:scale(.97)}.btn.coral{background:var(--coral);color:#fff}.btn.sm{padding:10px 16px;font-size:14px}
+.hero{display:grid;gap:36px;padding:28px 0 56px;align-items:center}
+@media(min-width:860px){.hero{grid-template-columns:1.1fr .9fr;padding:56px 0 80px}}
+.hero h1{font-size:clamp(38px,7vw,64px);font-weight:800}
+.hero h1 em{font-style:normal;color:var(--coral)}
+.lead{font-size:19px;color:var(--mute);margin:18px 0 26px;max-width:34ch}
+.fine{font-size:13px;color:var(--mute);margin-top:12px}
+.phone{justify-self:center;width:290px;border-radius:40px;padding:12px;background:var(--ink);box-shadow:0 30px 60px -20px rgb(0 0 0/.35);transform:rotate(2deg)}
+.screen{border-radius:30px;background:var(--bg);padding:20px 16px;min-height:520px;display:flex;flex-direction:column;gap:12px}
+.pill{display:inline-block;font:700 12px Manrope;padding:5px 10px;border-radius:999px;background:var(--teal2);color:var(--teal)}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
+.mcard b{font:800 17px Manrope}.mcard p{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.mcard.flash{border-left:5px solid var(--coral)}
+.ex{font-size:12.5px;margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--bg)}
+section{padding:56px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(28px,5vw,40px);margin-bottom:28px}
+.steps{display:grid;gap:16px}@media(min-width:760px){.steps{grid-template-columns:repeat(3,1fr)}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px}
+.step .n{width:36px;height:36px;border-radius:12px;background:var(--coral);color:#fff;display:grid;place-items:center;font:800 17px Manrope;margin-bottom:14px}
+.step h3{font-size:20px;margin-bottom:6px}.step p{margin:0;color:var(--mute)}
+.feats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.feat{padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.feat span{font-size:24px}.feat h3{font-size:17px;margin:8px 0 4px}.feat p{margin:0;font-size:14px;color:var(--mute)}
+.quote{font:600 clamp(22px,4vw,30px)/1.3 Manrope;max-width:28ch}
+.cta{text-align:center;padding:72px 0}
+.cta h2{margin-bottom:14px}
+footer{padding:28px 0 48px;color:var(--mute);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.lang{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:inherit;font:600 13px Inter;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){.rise{animation:rise .6s both}.rise:nth-child(2){animation-delay:.08s}.rise:nth-child(3){animation-delay:.16s}@keyframes rise{from{opacity:0;transform:translateY(14px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <nav><a class="logo" href="#"><img src="icon.svg" width="34" height="34" alt="">SnapRead</a>
+  <div style="display:flex;gap:8px;align-items:center"><button class="lang" id="lang">EN</button><a class="btn sm" href="./?app" data-t="Abrir la app">Abrir la app</a></div></nav>
+
+ <header class="hero">
+  <div>
+   <span class="pill rise" data-t="Gratis · sin descargas · funciona en el móvil">Gratis · sin descargas · funciona en el móvil</span>
+   <h1 class="rise" style="margin-top:16px" data-h="1">Haz una foto.<br><em>Entiende el libro.</em><br>Aprende el idioma.</h1>
+   <p class="lead rise" data-t="SnapRead convierte cualquier página en un resumen de un minuto y en tarjetas con las expresiones que de verdad merece la pena aprender.">SnapRead convierte cualquier página en un resumen de un minuto y en tarjetas con las expresiones que de verdad merece la pena aprender.</p>
+   <a class="btn coral" href="./?app" data-t="Empezar gratis →">Empezar gratis →</a>
+   <p class="fine" data-t="Sin registro. Tus datos se quedan en tu móvil.">Sin registro. Tus datos se quedan en tu móvil.</p>
+  </div>
+  <div class="phone" aria-hidden="true"><div class="screen">
+   <span class="pill">The Whole-Brain Child · Cap. 2</span>
+   <div class="mcard"><b data-t="La idea en un minuto">La idea en un minuto</b><p data-t="Cuando un niño se desborda, primero conecta con su emoción y después razona con él: «conecta y redirige».">Cuando un niño se desborda, primero conecta con su emoción y después razona con él: «conecta y redirige».</p></div>
+   <div class="mcard flash"><b>to flip one's lid</b><p data-t="perder los estribos, desbordarse">perder los estribos, desbordarse</p><div class="ex">He <u>flipped his lid</u> when the game ended.</div></div>
+   <div class="mcard flash"><b>to name it to tame it</b><p data-t="poner nombre a la emoción para calmarla">poner nombre a la emoción para calmarla</p><div class="ex">Let's <u>name it to tame it</u>: you felt scared.</div></div>
+   <div style="display:flex;gap:8px;margin-top:auto"><span class="pill" style="background:#ffe3da;color:#c2410c">🔥 12 días</span><span class="pill">⭐ 48 dominadas</span></div>
+  </div></div>
+ </header>
+
+ <section>
+  <h2 data-t="Así de fácil">Así de fácil</h2>
+  <div class="steps">
+   <div class="step"><div class="n">1</div><h3 data-t="Haz una foto">Haz una foto</h3><p data-t="A una página de un libro, un artículo o un email. Puedes subir varias de golpe o pegar texto.">A una página de un libro, un artículo o un email. Puedes subir varias de golpe o pegar texto.</p></div>
+   <div class="step"><div class="n">2</div><h3 data-t="Lee lo importante">Lee lo importante</h3><p data-t="Un resumen corto en tu idioma, no una traducción palabra a palabra. Ahorras minutos en cada capítulo.">Un resumen corto en tu idioma, no una traducción palabra a palabra. Ahorras minutos en cada capítulo.</p></div>
+   <div class="step"><div class="n">3</div><h3 data-t="Aprende sin esfuerzo">Aprende sin esfuerzo</h3><p data-t="Cada expresión difícil se vuelve una tarjeta: qué significa y frases de ejemplo. Examen solo si quieres.">Cada expresión difícil se vuelve una tarjeta: qué significa y frases de ejemplo. Examen solo si quieres.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <h2 data-t="Todo lo que necesitas para leer y aprender">Todo lo que necesitas para leer y aprender</h2>
+  <div class="feats">
+   <div class="feat"><span>🧠</span><h3 data-t="Repaso inteligente">Repaso inteligente</h3><p data-t="Te pregunta cada expresión justo antes de que la olvides.">Te pregunta cada expresión justo antes de que la olvides.</p></div>
+   <div class="feat"><span>💬</span><h3 data-t="Pregúntale al libro">Pregúntale al libro</h3><p data-t="«¿Cuál es la idea clave?» Responde solo con lo que has leído.">«¿Cuál es la idea clave?» Responde solo con lo que has leído.</p></div>
+   <div class="feat"><span>⚡</span><h3 data-t="Lectura exprés">Lectura exprés</h3><p data-t="Repasa un capítulo en 1 o 5 minutos, también en audio.">Repasa un capítulo en 1 o 5 minutos, también en audio.</p></div>
+   <div class="feat"><span>🎯</span><h3 data-t="5 tipos de examen">5 tipos de examen</h3><p data-t="Significado, rellenar hueco, elegir frase, emparejar o mixto.">Significado, rellenar hueco, elegir frase, emparejar o mixto.</p></div>
+   <div class="feat"><span>🔥</span><h3 data-t="Rachas y logros">Rachas y logros</h3><p data-t="Meta diaria, niveles y 14 logros para no perder el hábito.">Meta diaria, niveles y 14 logros para no perder el hábito.</p></div>
+   <div class="feat"><span>📚</span><h3 data-t="Tu biblioteca">Tu biblioteca</h3><p data-t="Portadas, notas, frases favoritas y búsqueda en todo lo que has leído.">Portadas, notas, frases favoritas y búsqueda en todo lo que has leído.</p></div>
+  </div>
+ </section>
+
+ <section>
+  <p class="quote" data-t="«Leo en inglés para practicar, pero me paraba en cada frase. Ahora entiendo el capítulo en un minuto y las expresiones se me quedan.»">«Leo en inglés para practicar, pero me paraba en cada frase. Ahora entiendo el capítulo en un minuto y las expresiones se me quedan.»</p>
+  <p class="fine" data-t="— Así nació SnapRead, leyendo The Whole-Brain Child">— Así nació SnapRead, leyendo The Whole-Brain Child</p>
+ </section>
+
+ <section class="cta">
+  <h2 data-t="Tu próximo libro, el doble de rápido">Tu próximo libro, el doble de rápido</h2>
+  <p class="lead" style="margin:0 auto 24px" data-t="Inglés, español, francés, alemán, danés, italiano y portugués.">Inglés, español, francés, alemán, danés, italiano y portugués.</p>
+  <a class="btn coral" href="./?app" data-t="Empezar gratis →">Empezar gratis →</a>
+ </section>
+
+ <footer><span>© 2026 SnapRead</span><span data-t="Hecho para lectores curiosos">Hecho para lectores curiosos</span></footer>
+</div>
+<script>
+const EN={"Abrir la app":"Open the app","Gratis · sin descargas · funciona en el móvil":"Free · no download · works on your phone","SnapRead convierte cualquier página en un resumen de un minuto y en tarjetas con las expresiones que de verdad merece la pena aprender.":"SnapRead turns any page into a one-minute summary and cards with the expressions truly worth learning.","Empezar gratis →":"Start free →","Sin registro. Tus datos se quedan en tu móvil.":"No sign-up. Your data stays on your phone.","La idea en un minuto":"The idea in a minute","Cuando un niño se desborda, primero conecta con su emoción y después razona con él: «conecta y redirige».":"When a child is overwhelmed, first connect with the feeling, then reason: “connect and redirect”.","perder los estribos, desbordarse":"to lose your temper, to blow up","poner nombre a la emoción para calmarla":"naming the feeling to calm it","Así de fácil":"That easy","Haz una foto":"Snap a photo","A una página de un libro, un artículo o un email. Puedes subir varias de golpe o pegar texto.":"Of a book page, an article or an email. Upload several at once or paste text.","Lee lo importante":"Read what matters","Un resumen corto en tu idioma, no una traducción palabra a palabra. Ahorras minutos en cada capítulo.":"A short summary in your language, not a word-for-word translation. Save minutes on every chapter.","Aprende sin esfuerzo":"Learn effortlessly","Cada expresión difícil se vuelve una tarjeta: qué significa y frases de ejemplo. Examen solo si quieres.":"Every hard expression becomes a card: meaning and example sentences. Quiz only if you want.","Todo lo que necesitas para leer y aprender":"Everything you need to read and learn","Repaso inteligente":"Smart review","Te pregunta cada expresión justo antes de que la olvides.":"Asks you each expression right before you'd forget it.","Pregúntale al libro":"Ask the book","«¿Cuál es la idea clave?» Responde solo con lo que has leído.":"“What's the key idea?” It answers only from what you've read.","Lectura exprés":"Express reading","Repasa un capítulo en 1 o 5 minutos, también en audio.":"Review a chapter in 1 or 5 minutes, audio included.","5 tipos de examen":"5 quiz types","Significado, rellenar hueco, elegir frase, emparejar o mixto.":"Meaning, fill the gap, pick the sentence, match or mixed.","Rachas y logros":"Streaks and achievements","Meta diaria, niveles y 14 logros para no perder el hábito.":"Daily goal, levels and 14 achievements to keep the habit.","Tu biblioteca":"Your library","Portadas, notas, frases favoritas y búsqueda en todo lo que has leído.":"Covers, notes, favorite quotes and search across everything you've read.","«Leo en inglés para practicar, pero me paraba en cada frase. Ahora entiendo el capítulo en un minuto y las expresiones se me quedan.»":"“I read in English to practise, but I'd stop at every sentence. Now I get the chapter in a minute and the expressions stick.”","— Así nació SnapRead, leyendo The Whole-Brain Child":"— How SnapRead was born, reading The Whole-Brain Child","Tu próximo libro, el doble de rápido":"Your next book, twice as fast","Inglés, español, francés, alemán, danés, italiano y portugués.":"English, Spanish, French, German, Danish, Italian and Portuguese.","Hecho para lectores curiosos":"Made for curious readers"};
+const H1={es:'Haz una foto.<br><em>Entiende el libro.</em><br>Aprende el idioma.',en:'Snap a photo.<br><em>Get the book.</em><br>Learn the language.'};
+function setLang(l){document.documentElement.lang=l;document.querySelectorAll('[data-t]').forEach(e=>{const k=e.dataset.t;e.textContent=l==='en'?(EN[k]||k):k});document.querySelector('[data-h]').innerHTML=H1[l];document.getElementById('lang').textContent=l==='en'?'ES':'EN';try{localStorage.setItem('snapread.landLang',l)}catch(e){}}
+let L='es';try{L=localStorage.getItem('snapread.landLang')||(navigator.language||'es').slice(0,2)==='es'?'es':'en';L=localStorage.getItem('snapread.landLang')||((navigator.language||'es').startsWith('es')?'es':'en')}catch(e){}
+if(L==='en')setLang('en');
+document.getElementById('lang').onclick=()=>setLang(document.documentElement.lang==='en'?'es':'en');
+</script>
+</body>
+</html>

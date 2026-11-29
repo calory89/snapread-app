@@ -23,7 +23,7 @@ Reglas de producto (Carlos): resumen primero; tarjetas = expresión + significad
 14. "Pregúntale al libro": chat sobre lo leído con sample — HECHO
 15. Compartir: copiar resumen/tarjeta con formato bonito — HECHO
 16. Interfaz en español e inglés — HECHO
-17. Versión independiente para GitHub Pages/dominio propio (clave API propia, Google Sign-In real) + landing
+17. Versión independiente para GitHub Pages/dominio propio (clave API propia, Google Sign-In real) + landing — HECHO
 18. Accesibilidad, rendimiento, pruebas en 360px
 19. Pulido visual global, logo e iconos finales
 20. QA final, informe en el proyecto (claude/snapread-informe.md) y resumen para Carlos
