@@ -47,6 +47,10 @@ nav.tabs a.scan span.ic{background:var(--coral);width:52px;height:52px;border-ra
 nav.tabs svg{width:24px;height:24px}
 .card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:18px}
 .stack>*+*{margin-top:14px}
+.g3{display:grid!important;grid-template-columns:1fr 1.2fr 1fr;gap:8px}.g3 .btn{flex-direction:column;gap:0;padding:8px 6px;line-height:1.15}.g3 small{font-size:11.5px;font-weight:600;opacity:.75}
+.btn.teal{background:var(--teal);color:#fff}
+.ring{width:58px;height:58px;flex:none;margin:-4px -4px 0 0}.ring circle:last-of-type{transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
+
 .xpwrap{display:block;width:100%;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
 .xpbox{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:20px;padding:12px 14px;box-shadow:var(--shadow)}
 .xplv{width:46px;height:46px;flex:none;border-radius:14px;background:linear-gradient(135deg,#ff5a36,#ffb800);color:#fff;font:800 22px Manrope,sans-serif;display:grid;place-items:center;box-shadow:0 6px 14px rgb(255 90 54/.35)}
@@ -259,7 +263,7 @@ details summary{cursor:pointer;font-weight:700}
         <h1 id="hello">Hola</h1>
         <button class="xpwrap" id="xpHome" data-openstats="1" aria-label="Ver progreso"></button>
         <div class="hero">
-          <h1>Repaso de hoy</h1>
+          <div class="row" style="justify-content:space-between;align-items:flex-start"><h1>Repaso de hoy</h1><div id="goalRing"></div></div>
           <p id="dueTxt">Tienes tarjetas esperando.</p>
           <button class="btn" data-go="tarjetas" data-mode="learn">Empezar repaso</button>
           <svg class="deco" viewBox="0 0 160 160" aria-hidden="true"><rect x="40" y="30" width="90" height="110" rx="14" fill="#fff" opacity=".25" transform="rotate(12 85 85)"/><rect x="30" y="34" width="90" height="110" rx="14" fill="#fff"/><path d="M48 66h54M48 82h40M48 98h48" stroke="#ff5a36" stroke-width="7" stroke-linecap="round"/></svg>
@@ -347,6 +351,7 @@ details summary{cursor:pointer;font-weight:700}
           <label class="f">Tu idioma<select id="nativeLang"><option value="es">Español</option><option value="en">English</option><option value="da">Dansk</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label>
           <label class="f">Idioma que aprendes<select id="targetLang"><option value="en">Inglés</option><option value="es">Español</option><option value="da">Danés</option><option value="fr">Francés</option><option value="de">Alemán</option><option value="it">Italiano</option><option value="pt">Portugués</option></select></label>
           <label class="f">Tu nivel<select id="level"><option value="basic">Básico: explícame también lo sencillo</option><option value="mid">Intermedio: me defiendo, enséñame lo complejo</option><option value="adv">Avanzado: solo expresiones raras y matices</option></select></label>
+          <label class="f">Meta diaria<select id="goal"><option value="5">5 repasos (relax)</option><option value="15">15 repasos (normal)</option><option value="30">30 repasos (serio)</option><option value="50">50 repasos (intenso)</option></select></label>
           <label class="f">Apariencia<select id="theme"><option value="auto">Automática (como el móvil)</option><option value="light">Clara</option><option value="dark">Oscura</option></select></label>
           <label class="f">Tarjetas por examen<select id="examSize"><option>5</option><option>8</option><option>10</option></select></label>
         </div>
@@ -443,6 +448,7 @@ function renderHome(){
  $('#sCards').textContent=cards.length;$('#sKnown').textContent=cards.filter(c=>c.lvl>=3).length;
  const due=dueCards().length;$('#dueTxt').textContent=due?`${due} tarjetas listas para repasar. Unos minutos y listo.`:'Todo repasado. Escanea algo nuevo para seguir.';
  renderWeek();
+ const gr=$('#goalRing');if(gr)gr.innerHTML=goalRing();
  const xh=$('#xpHome');if(xh)xh.innerHTML=xpHTML();
  const mins=S.books.reduce((a,b)=>a+b.chapters.reduce((x,c)=>x+(c.saved||0),0),0);const sv=$('#sSaved');if(sv)sv.textContent=mins>=60?Math.floor(mins/60)+'h'+String(mins%60).padStart(2,'0'):mins+'m';
  $('#homeShelf').innerHTML=S.books.map(b=>coverHTML(b)).join('')||'<p class="muted">Aún no hay libros.</p>';
@@ -511,7 +517,7 @@ function openStats(){const L=S.profile.log||{},set=new Set(S.profile.days),cards
  </div>`;$('#stats').hidden=false}
 
 /* ---------- XP, niveles y logros ---------- */
-const XPK={r:5,ok:10,x:8,sc:30,pf:40,xr:15};
+const XPK={r:5,ok:10,x:8,sc:30,pf:40,xr:15,goal:50};
 const LEVELS=['Lector curioso','Lector ágil','Devorador de páginas','Cazador de expresiones','Políglota en marcha','Mente brillante','Sabio de bolsillo','Leyenda SnapRead'];
 function lvlOf(xp){let l=0;while(xp>=50*(l+1)*(l+2)/2*2)l++;return l}
 function lvlFloor(l){return 50*l*(l+1)}
@@ -641,7 +647,7 @@ function renderDeck(){
 function swipeHTML(c,hide){const card=cardHTML(c);
  const body=hide?`<div class="flip" data-flip="1"><div class="inner"><article class="flash front"><div class="exp">${esc(c.exp)}</div><p class="small muted" style="margin-top:14px">Toca para ver el significado</p></article><div class="back">${card}</div></div></div>`:card;
  return `<div class="swipe" data-sw="${esc(c.id)}"><span class="tag ok">LA TENGO</span><span class="tag no">REPASAR</span>${body}</div><div class="hint muted"><span>← repasar</span><span>la tengo →</span></div>`}
-function gradeRow(c){return `<div class="row"><button class="btn ghost" style="flex:1" data-grade="0" data-id="${esc(c.id)}">Repasar otra vez</button><button class="btn coral" style="flex:1" data-grade="1" data-id="${esc(c.id)}">Ya la tengo</button></div>`}
+function gradeRow(c){const g=q=>{const t={...c};if(t.iv==null&&t.lvl){t.iv=[0,1,2,4,8,16,30][t.lvl]||0;t.reps=t.lvl}return ivLabel(srsNext(t,q).iv)};return `<div class="row g3"><button class="btn ghost" data-grade="0" data-id="${esc(c.id)}">Repasar<small>${g(0)}</small></button><button class="btn coral" data-grade="1" data-id="${esc(c.id)}">Bien<small>${g(1)}</small></button><button class="btn teal" data-grade="2" data-id="${esc(c.id)}">Fácil<small>${g(2)}</small></button></div>`}
 function bindSwipe(){const el=$('.swipe');if(!el)return;let x0=null,y0=0,dx=0,moved=false;const ok=el.querySelector('.tag.ok'),no=el.querySelector('.tag.no');
  el.addEventListener('pointerdown',e=>{if(e.target.closest('button,textarea'))return;x0=e.clientX;y0=e.clientY;dx=0;moved=false;el.classList.add('drag');el.setPointerCapture(e.pointerId)});
  el.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;if(Math.abs(dx)>8)moved=true;el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;ok.style.opacity=Math.max(0,Math.min(1,dx/90));no.style.opacity=Math.max(0,Math.min(1,-dx/90))});
@@ -649,10 +655,23 @@ function bindSwipe(){const el=$('.swipe');if(!el)return;let x0=null,y0=0,dx=0,mo
   if(Math.abs(dx)>90){const r=dx>0;el.style.transform=`translateX(${r?600:-600}px) rotate(${r?30:-30}deg)`;el.style.opacity=0;if(navigator.vibrate)navigator.vibrate(12);setTimeout(()=>answer(el.dataset.sw,r),220)}
   else{el.style.transform='';ok.style.opacity=0;no.style.opacity=0;if(!moved){const f=el.querySelector('.flip');if(f)f.classList.toggle('on')}}};
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
-function answer(id,ok){if(S.deckMode==='mix'&&S.mix){const m=S.mix;m.q.shift();m.done++;if(ok)m.ok++;else m.q.splice(Math.min(3,m.q.length),0,id);const keep=m.key;grade(id,ok,true);S.mix.key=keep;renderDeck();return}grade(id,ok)}
-function grade(id,ok,quiet){const{b,c}=findCard(id);if(!c)return;const steps=[1,2,4,8,16,30];
- if(ok){c.lvl=Math.min((c.lvl||0)+1,6);c.due=Date.now()+steps[c.lvl-1]*DAY}else{c.lvl=0;c.due=Date.now()+60e3}
- b.updatedAt=Date.now();persist('book',b.id);markDay(ok?'ok':'r');if(!quiet)renderDeck();renderHome()}
+function answer(id,q){const ok=q===true||q>0;if(S.deckMode==='mix'&&S.mix){const m=S.mix;m.q.shift();m.done++;if(ok)m.ok++;else m.q.splice(Math.min(3,m.q.length),0,id);const keep=m.key;grade(id,q,true);S.mix.key=keep;renderDeck();return}grade(id,q)}
+/* SM-2 simplificado: 0 = repasar, 1 = bien, 2 = fácil */
+function srsNext(c,q){let ef=c.ef||2.5,reps=c.reps||0,iv=c.iv||0;
+ if(!q){return{ef:Math.max(1.3,ef-.2),reps:0,iv:0,due:Date.now()+10*60e3}}
+ reps++;if(q===2){iv=reps===1?3:Math.round(Math.max(iv,1)*ef*1.3);ef=Math.min(3,ef+.15)}else{iv=reps===1?1:reps===2?3:Math.round(Math.max(iv,1)*ef)}
+ iv=Math.min(iv,365);return{ef,reps,iv,due:Date.now()+iv*DAY}}
+function ivLabel(d){return d<1?'10 min':d<30?d+' d':d<365?Math.round(d/30)+' m':'1 año'}
+function lvlFromIv(iv,q){return !q?0:iv>=30?6:iv>=16?5:iv>=8?4:iv>=4?3:iv>=2?2:1}
+function grade(id,q,quiet){q=q===true?1:q===false?0:+q;const{b,c}=findCard(id);if(!c)return;
+ // migración desde el sistema antiguo (solo nivel)
+ if(c.iv==null&&c.lvl){c.iv=[0,1,2,4,8,16,30][c.lvl]||0;c.reps=c.lvl}
+ const n=srsNext(c,q);Object.assign(c,n);c.lvl=lvlFromIv(n.iv,q);
+ b.updatedAt=Date.now();persist('book',b.id);markDay(q?'ok':'r');checkGoal();if(!quiet)renderDeck();renderHome()}
+function todayCount(){const e=(S.profile.log||{})[today()]||{};return (e.r||0)+(e.x||0)}
+function checkGoal(){const P=S.profile,g=+P.goal||15;if(P.goalDone===today())return;if(todayCount()>=g){P.goalDone=today();gain('goal');persist('profile','me');setTimeout(()=>{confetti(100);toast(`🎯 ¡Meta diaria cumplida! ${g} repasos hoy`)},300)}}
+function goalRing(){const g=+S.profile.goal||15,n=Math.min(todayCount(),g),r=22,C=2*Math.PI*r;
+ return `<svg viewBox="0 0 56 56" class="ring"><circle cx="28" cy="28" r="${r}" fill="none" stroke="rgb(255 255 255/.35)" stroke-width="6"/><circle cx="28" cy="28" r="${r}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-n/g)}" transform="rotate(-90 28 28)"/><text x="28" y="32" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Manrope,sans-serif">${n}/${g}</text></svg>`}
 
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 const EXTYPES=[['mix','Mixto'],['mean','Significado'],['gap','Rellenar hueco'],['pick','Elige la frase'],['match','Emparejar']];
@@ -699,7 +718,7 @@ function renderExam(){const d=$('#deck');if(deckCards().length<3){d.innerHTML=em
  d.innerHTML=`${picker}<div class="stack"><div class="meter"><i style="width:${E.i/E.qs.length*100}%"></i></div><p class="small muted">Pregunta ${E.i+1} de ${E.qs.length} · ${LBL[q.t]}</p>${body}${opts}${fb}
  ${done?`<button class="btn block" id="examNext">${E.i+1<E.qs.length?'Siguiente':'Ver resultado'}</button>`:''}</div>`;
  if(done)requestAnimationFrame(()=>$('#examNext')?.scrollIntoView({block:'nearest',behavior:'smooth'}))}
-function examGrade(id,ok){const{b,c}=findCard(id);if(c){if(!ok){c.lvl=0;c.due=Date.now()}b.updatedAt=Date.now();persist('book',b.id)}}
+function examGrade(id,ok){const{b,c}=findCard(id);if(c){if(!ok){c.lvl=0;c.iv=0;c.reps=0;c.ef=Math.max(1.3,(c.ef||2.5)-.2);c.due=Date.now()}b.updatedAt=Date.now();persist('book',b.id)}}
 
 /* ---------- escanear ---------- */
 function aiNoteUpdate(){$('#aiNote').textContent=sample?'':'La lectura con IA se activa al abrir SnapRead desde tu cuenta. Mientras tanto puedes explorar el libro de ejemplo.'}
@@ -767,7 +786,7 @@ function route(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:'hoy'
  if(t==='biblioteca'){if($('#bookView').dataset.keep)delete $('#bookView').dataset.keep;else{$('#bookView').hidden=true;$('#libList').hidden=false}}
  if(t==='hoy')renderHome();if(t==='tarjetas')renderDeck();if(t==='escanear'){if(!$('#scanResult').hidden&&!S.files.length){}else renderScanForm()}}
 function render(){setTimeout(checkAch,1200);renderHome();renderLibrary();renderDeck();renderScanForm();
- const P=S.profile;$('#nativeLang').value=P.nativeLang;$('#targetLang').value=P.targetLang;$('#level').value=P.level;$('#examSize').value=String(P.examSize);$('#theme').value=P.theme||'auto';applyTheme()}
+ const P=S.profile;$('#nativeLang').value=P.nativeLang;$('#targetLang').value=P.targetLang;$('#level').value=P.level;$('#examSize').value=String(P.examSize);$('#theme').value=P.theme||'auto';$('#goal').value=String(P.goal||15);applyTheme()}
 
 document.addEventListener('click',async e=>{
  const t=e.target.closest('button,a');if(!t)return;
@@ -783,7 +802,7 @@ document.addEventListener('click',async e=>{
   S.books=S.books.filter(x=>x!==b);persist('book',b.id);$('#bookView').hidden=true;$('#libList').hidden=false;render();toast('Libro eliminado');return}
  if(t.dataset.fav){const{b,c}=findCard(t.dataset.fav);if(!c)return;c.fav=!c.fav;b.updatedAt=Date.now();persist('book',b.id);t.classList.toggle('on',c.fav);t.innerHTML=c.fav?ICON.star:ICON.starO;toast(c.fav?'Guardada en favoritas':'Quitada de favoritas');if(S.deckMode==='fav')renderDeck();return}
  if(t.dataset.speak){const{c}=findCard(t.dataset.speak);if(!c)return;say([{text:c.exp,language:S.profile.targetLang},...(c.ex||[]).map(x=>({text:x,language:S.profile.targetLang}))]);return}
- if(t.dataset.grade){const ok=t.dataset.grade==='1',el=$('.swipe');if(el){el.style.transform=`translateX(${ok?600:-600}px) rotate(${ok?30:-30}deg)`;el.style.opacity=0;setTimeout(()=>answer(t.dataset.id,ok),200)}else answer(t.dataset.id,ok);return}
+ if(t.dataset.grade){const q=+t.dataset.grade,ok=q>0,el=$('.swipe');if(el){el.style.transform=`translateX(${ok?600:-600}px) rotate(${ok?30:-30}deg)`;el.style.opacity=0;setTimeout(()=>answer(t.dataset.id,q),200)}else answer(t.dataset.id,q);return}
  if(t.dataset.qfav){const[bid,cid,j]=t.dataset.qfav.split('|');const b=S.books.find(x=>x.id===bid),ch=b?.chapters.find(x=>x.id===cid);if(!ch)return;const n=+j;ch.favs=ch.favs||[];const on=!ch.favs.includes(n);ch.favs=on?[...ch.favs,n]:ch.favs.filter(x=>x!==n);b.updatedAt=Date.now();persist('book',b.id);t.classList.toggle('on',on);t.innerHTML=on?ICON.heart:ICON.heartO;toast(on?'Frase guardada':'Frase quitada');renderHome();if(location.hash==='#tarjetas')renderDeck();return}
  if(t.dataset.cnote){const box=t.closest('.flash').querySelector('.cne');box.hidden=!box.hidden;if(!box.hidden)box.querySelector('textarea').focus();return}
  if(t.dataset.cvst||t.dataset.cvhue||t.dataset.cvrm){const b=S.books.find(x=>x.id===S.openId);if(!b)return;
@@ -798,7 +817,7 @@ document.addEventListener('click',async e=>{
  if(t.dataset.remix){S.mix=null;renderDeck();return}
  if(t.parentElement?.classList.contains('seg')){S.deckMode=t.dataset.mode;if(S.deckMode==='exam')S.exam=null;renderDeck();return}
  if(t.dataset.opt!==undefined&&S.exam){const q=S.exam.qs[S.exam.i];if(q.ans!==null)return;q.ans=+t.dataset.opt;const ok=q.opts[q.ans]===q.correct;if(ok)S.exam.score++;
-  examGrade(q.c.id,ok);if(navigator.vibrate)navigator.vibrate(ok?10:[30,40,30]);markDay('x');renderExam();return}
+  examGrade(q.c.id,ok);if(navigator.vibrate)navigator.vibrate(ok?10:[30,40,30]);markDay('x');checkGoal();renderExam();return}
  if(t.dataset.extype){S.profile.examType=t.dataset.extype;persist('profile','me');S.exam=null;renderExam();return}
  if(t.dataset.ml&&S.exam){const q=S.exam.qs[S.exam.i];q.sel=t.dataset.ml;q.flash=null;renderExam();return}
  if(t.dataset.mr&&S.exam){const q=S.exam.qs[S.exam.i];if(!q.sel){toast('Toca primero una expresión');return}
@@ -825,6 +844,7 @@ document.addEventListener('input',e=>{if(e.target.id==='pasteTxt'){const n=e.tar
 $('#q').addEventListener('input',e=>runSearch(e.target.value));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#srch').hidden)closeSearch();if(e.key==='Escape'){$('#stats').hidden=true;if(!$('#reader').hidden){stopSay();$('#reader').hidden=true}}if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();openSearch()}});
 $('#deck').addEventListener('change',e=>{if(e.target.id==='mixHide'&&S.mix){S.mix.hide=e.target.checked;renderDeck()}});
+$('#goal').addEventListener('change',e=>{S.profile.goal=+e.target.value;persist('profile','me');renderHome();toast('Meta guardada')});
 $('#theme').addEventListener('change',e=>{S.profile.theme=e.target.value;applyTheme();persist('profile','me');toast('Apariencia cambiada')});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);
 ['nativeLang','targetLang','level','examSize'].forEach(k=>$('#'+k).addEventListener('change',e=>{S.profile[k]=k==='examSize'?+e.target.value:e.target.value;persist('profile','me');toast('Guardado')}));

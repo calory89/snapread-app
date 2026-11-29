@@ -19,7 +19,7 @@ Reglas de producto (Carlos): resumen primero; tarjetas = expresión + significad
 10. Textos sueltos y artículos (no solo libros): colecciones y etiquetas — HECHO
 11. Modo oscuro pulido, micro-animaciones, estados vacíos ilustrados — HECHO
 12. Gamificación: XP, niveles, logros — HECHO
-13. Repetición espaciada SM-2 y objetivo diario
+13. Repetición espaciada SM-2 y objetivo diario — HECHO
 14. "Pregúntale al libro": chat sobre lo leído con sample
 15. Compartir: copiar resumen/tarjeta con formato bonito
 16. Interfaz en español e inglés
